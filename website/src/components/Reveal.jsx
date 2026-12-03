@@ -24,22 +24,20 @@ export function Item({ as = "div", className, children, ...rest }) {
   return <M className={className} variants={fadeUp} {...rest}>{children}</M>;
 }
 
-export function SectionHead({ kicker, title, lede, className = "" }) {
+export function SectionHead({ title, lede, className = "" }) {
   return (
     <Reveal className={`section-head ${className}`}>
-      {kicker && <p className="mono">{kicker}</p>}
       <h2>{title}</h2>
       {lede && <p className="lede">{lede}</p>}
     </Reveal>
   );
 }
 
-export function PageHero({ kicker, title, lede, notice, children }) {
+export function PageHero({ title, lede, notice, children }) {
   return (
     <section className="page-hero">
       <div className="wrap">
         <Stagger>
-          {kicker && <Item as="p" className="eyebrow mono">{kicker}</Item>}
           <Item as="h1">{title}</Item>
           {lede && <Item as="p" className="lede">{lede}</Item>}
           {notice && <Item>{notice}</Item>}

@@ -178,14 +178,14 @@
 
 /* ============================================================ privacy */
 /* four cards: a 2 x 2 at desktop, so no row is left with an orphan */
-.privacy-grid { display: grid; grid-template-columns: repeat(2, 1fr); grid-auto-rows: 1fr; gap: 20px; }
+.privacy-grid { display: grid; grid-template-columns: repeat(3, 1fr); grid-auto-rows: 1fr; gap: 20px; }
 .privacy-grid article { padding: var(--card-pad); border-radius: var(--card-r); background: var(--glass); border: 1px solid var(--line); transition: border-color var(--d-2), transform var(--d-2) var(--ease-out); }
 .privacy-grid article:hover { border-color: var(--line-2); transform: translateY(-3px); }
 .privacy-grid .mono { display: block; margin-bottom: 12px; color: var(--accent); }
 .privacy-grid h3 { margin-bottom: 10px; } .privacy-grid p { color: var(--ink-3); font-size: var(--t-sm); }
 .links { display: flex; gap: 22px; flex-wrap: wrap; margin-top: 40px; font-family: var(--mono); font-size: var(--t-xs); letter-spacing: 0.06em; text-transform: uppercase; }
 .links a { color: var(--ink-2); border-bottom: 1px solid var(--line-2); padding-bottom: 3px; transition: color var(--d-1), border-color var(--d-1); } .links a:hover { color: #fff; border-color: #fff; }
-@media (max-width: 760px) { .privacy-grid { grid-template-columns: 1fr; grid-auto-rows: auto; gap: 16px; } }   /* one column: each card its own height */
+@media (max-width: 860px) { .privacy-grid { grid-template-columns: 1fr; grid-auto-rows: auto; gap: 16px; } }   /* one column: each card its own height */
 
 /* ============================================================ faq */
 .faq { max-width: 860px; padding: 8px 28px; border-radius: var(--r-4); background: var(--glass); border: 1px solid var(--line); }

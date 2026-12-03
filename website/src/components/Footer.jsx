@@ -19,7 +19,7 @@ export default function Footer() {
         <div className="footer-top">
           <div className="footer-brand">
             <Link className="brand footer-brand-link" to="/"><img src="/assets/logo.svg?v=2" alt="" width="34" height="34" /><span>Assignment Monitor<small>for Bahria University LMS</small></span></Link>
-            <p>A small, honest tool that reads your LMS so you don't have to. Built by a Bahria student, for Bahria students. Free forever, open source, and it never phones home.</p>
+            <p>A free, open-source tool by a Bahria student.</p>
             <div className="footer-cta">
               {IS_WINDOWS
                   ? <Link className="btn btn-accent" to={DOWNLOAD_PATH.setup} data-download-page="setup">Download <small>v{rel.version}</small></Link>

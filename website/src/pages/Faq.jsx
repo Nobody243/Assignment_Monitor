@@ -10,7 +10,7 @@ export default function Faq() {
   usePageMeta(...metaFor("/faq"));
   return (
     <>
-      <PageHero kicker="FAQ" title={<>Questions, <span className="heading-accent">answered.</span></>} lede="Short answers. For anything else, open an issue on GitHub and include the app version from Settings → About." />
+      <PageHero kicker="FAQ" title={<>Questions, <span className="heading-accent">answered.</span></>} lede="For anything else, open an issue on GitHub." />
       <section className="faq-page">
         <div className="wrap">
           <Reveal><FaqList items={FAQ} /></Reveal>

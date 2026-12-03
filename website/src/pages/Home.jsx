@@ -5,8 +5,6 @@ import { metaFor } from "../data/pages.js";
 import { useScroll } from "../lib/scroll.jsx";
 import { useScene } from "../lib/scene.jsx";
 import Hero from "../components/home/Hero.jsx";
-import Ticker from "../components/home/Ticker.jsx";
-import Numbers from "../components/home/Numbers.jsx";
 import Tour from "../components/home/Tour.jsx";
 import TourMobile from "../components/home/TourMobile.jsx";
 import { useIsMobile } from "../lib/useMedia.js";
@@ -36,8 +34,6 @@ export default function Home() {
   return (
     <>
       <Hero />
-      <Ticker />
-      <Numbers />
       {mobile ? <TourMobile /> : <Tour />}
       <Features />
       <Steps />

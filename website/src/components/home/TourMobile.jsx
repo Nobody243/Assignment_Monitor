@@ -52,21 +52,18 @@ export default function TourMobile() {
     <section id="story" className="story story-m" ref={section}>
       <div className="wrap">
         <div className="story-head">
-          <p className="mono">Tour</p>
           <h2>One screen tells you <span className="heading-accent">what's due.</span></h2>
         </div>
         <Window title="Dashboard" className="tour-m-win">
           <div className="shot-body">
             <img src={shot("dashboard", "light")} alt="The dashboard in the light theme" width="1280" height="840" loading="lazy" />
             <div className="spot" style={{ "--sx": `${sx}%`, "--sy": `${sy}%`, "--sw": `${sw}%`, "--sh": `${sh}%` }} />
-            <span className="spot-label" style={{ "--sx": `${sx}%`, "--sy": `${sy}%` }}>{step.label}</span>
           </div>
         </Window>
       </div>
       <div className="tour-m-track" ref={track} role="list" aria-label="Tour steps" onPointerDown={stop} onTouchStart={stop}>
         {TOUR.map((s, i) => (
           <article className={`tour-m-card${i === active ? " is-active" : ""}`} key={s.title} role="listitem">
-            <p className="mono">{String(i + 1).padStart(2, "0")} / {String(TOUR.length).padStart(2, "0")} · {s.label}</p>
             <h3>{s.title}</h3>
             <p>{s.text}</p>
           </article>

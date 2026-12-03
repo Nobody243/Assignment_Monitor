@@ -42,7 +42,6 @@ export default function Tour() {
       <div className="story-pin" ref={pin}>
         <div className="wrap">
           <div className="story-head">
-            <p className="mono">Tour</p>
             <h2>One screen tells you <span className="heading-accent">what's due.</span></h2>
           </div>
           <div className="story-grid">
@@ -51,7 +50,6 @@ export default function Tour() {
                 <div className="shot-body">
                   <img src={shot("dashboard", "light")} alt="The dashboard in the light theme" width="1280" height="840" loading="lazy" />
                   <div className="spot" style={{ "--sx": `${sx}%`, "--sy": `${sy}%`, "--sw": `${sw}%`, "--sh": `${sh}%` }} />
-                  <span className="spot-label" style={{ "--sx": `${sx}%`, "--sy": `${sy}%` }}>{step.label}</span>
                 </div>
               </Window>
             </div>
@@ -66,12 +64,10 @@ export default function Tour() {
               <div className="story-track">
                 {TOUR.map((s, i) => (
                   <article key={s.title} className={`story-step${i === active ? " is-active" : i < active ? " is-past" : ""}`} aria-hidden={desktop && i !== active}>
-                    <p className="mono">{String(i + 1).padStart(2, "0")} / {String(TOUR.length).padStart(2, "0")}</p>
                     <h3>{s.title}</h3><p>{s.text}</p>
                   </article>
                 ))}
               </div>
-              <p className={`story-hint mono${active === TOUR.length - 1 ? " is-done" : ""}`}>Scroll to continue</p>
             </div>
           </div>
         </div>
