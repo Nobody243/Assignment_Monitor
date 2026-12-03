@@ -13,8 +13,9 @@ const TICKS = Array.from({ length: 60 }, (_, i) => {
 
 /* Loading screen on every full page load. It holds the page while the planet, its textures and the fonts load so the
    hero appears finished. A dial sweeps with real progress; on "ready" the screen opens like an iris while the planet
-   floats up underneath. The counter only starts once the scene's shaders are compiled, and it never moves faster
-   than 60 %/s, so nothing it does can read as a jump. Capped at 6.5 s; skipped entirely for reduced motion. */
+   floats up underneath. The counter is always moving: it starts gently, slows (never stops) while something is still
+   loading, and speeds up once everything is in. Its speed changes smoothly, so there are no jumps. The page itself
+   loads behind it. Gives up waiting at 7 s; skipped for reduced motion. */
 /* A returning visitor (the intro played in this browser within the last week) skips it. */
 const SEEN_KEY = "am-intro-seen";
 function returningVisitor() {
@@ -37,10 +38,8 @@ export default function Intro() {
     const ticks = Array.from(ticksG.current.querySelectorAll("line"));
     const stageEls = Array.from(stagesEl.current.querySelectorAll("li"));
     const tStart = performance.now();
-    let t0 = tStart, real = 0, shown = 0, ready = false, fontsOk = false, closing = false, warm = false, last = tStart, raf = 0, released = false;
-    const onWarm = () => { if (!warm) { warm = true; t0 = performance.now(); last = t0; } };
-    const offs = [scene.on("warm", onWarm), scene.on("progress", (p) => { real = Math.max(real, p || 0); }), scene.on("ready", () => { ready = true; })];
-    const warmTimer = setTimeout(onWarm, 1500);
+    let real = 0, shown = 0, speed = 0.1, ready = false, fontsOk = false, closing = false, last = tStart, raf = 0, released = false;
+    const offs = [scene.on("progress", (p) => { real = Math.max(real, p || 0); }), scene.on("ready", () => { ready = true; })];
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { fontsOk = true; }); else fontsOk = true;
     const setStatus = (txt) => { const s = statusEl.current; if (!s || s.textContent === txt) return; s.textContent = txt; s.classList.remove("is-swap"); void s.offsetWidth; s.classList.add("is-swap"); };
     gsap.from(el.querySelectorAll(".intro-dial, .intro-word, .intro-status-wrap, .intro-stages, .intro-corner"), { opacity: 0, y: 14, duration: 0.7, ease: "power3.out", stagger: 0.07 });
@@ -73,21 +72,21 @@ export default function Intro() {
     };
     const tick = () => {
       if (closing) return;
-      if (!warm) { raf = requestAnimationFrame(tick); return; }
-      const now = performance.now(), dt = Math.min(0.05, (now - last) / 1000); last = now;
-      const elapsed = (now - t0) / 1000;
-      const floor = Math.min(0.9, elapsed / 5);
-      const done = ready && fontsOk;
-      const target = done ? 1 : Math.min(0.96, Math.max(real, floor));
-      const eased = shown + (target - shown) * (1 - Math.exp(-dt * (done ? 7 : 4)));
-      shown = Math.min(eased, shown + dt * (done ? 1.0 : 0.6));
+      const now = performance.now(), dt = Math.min(0.1, (now - last) / 1000); last = now;
+      const elapsed = (now - tStart) / 1000;
+      const done = (ready && fontsOk) || elapsed > 7;
+      // percent per second we would like: brisk once loaded; otherwise gentle, and gentler the nearer the end
+      const ahead = shown < Math.max(0.35, real * 0.85);
+      const want = done ? 0.75 : Math.max(0.012, (ahead ? 0.3 : 0.12) * (0.96 - shown));
+      speed += (want - speed) * (1 - Math.exp(-dt * (done ? 3 : 2)));
+      shown = Math.min(done ? 1 : 0.95, shown + speed * dt);
       paint(shown);
-      if ((done && elapsed > 1.6 && shown > 0.992) || (now - tStart) / 1000 > 6.5) { close(); return; }
+      if (shown >= 1 && elapsed > 1.8) { close(); return; }
       raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
-    const cap = setTimeout(() => { if (!closing) close(); }, 6500);
-    return () => { offs.forEach((off) => off()); clearTimeout(warmTimer); clearTimeout(cap); cancelAnimationFrame(raf); if (!released) release(); };
+    const cap = setTimeout(() => { if (!closing) close(); }, 10000);   // for a tab that gets no frames
+    return () => { offs.forEach((off) => off()); clearTimeout(cap); cancelAnimationFrame(raf); if (!released) release(); };
   }, []);   // eslint-disable-line react-hooks/exhaustive-deps
 
   if (gone) return null;
@@ -96,6 +95,7 @@ export default function Intro() {
       <div className="intro-grid" aria-hidden="true" />
       <div className="intro-center">
         <div className="intro-dial" aria-hidden="true">
+          <i className="intro-spin" />
           <svg viewBox="0 0 220 220">
             <circle className="intro-track" cx="110" cy="110" r="100" />
             <circle className="intro-arc" ref={arc} cx="110" cy="110" r="100" />

@@ -76,6 +76,7 @@ export function createPlanet(canvas, handlers = {}) {
   /* ---------- renderer / scene / camera */
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.25));
+  renderer.debug.checkShaderErrors = false;   // reading the logs back makes the page wait for each shader to finish
   renderer.setSize(window.innerWidth, window.innerHeight, false);
   renderer.outputEncoding = THREE.sRGBEncoding;
   renderer.shadowMap.enabled = false;
@@ -209,6 +210,7 @@ export function createPlanet(canvas, handlers = {}) {
   const firstMesh = (root) => { let m = null; root.traverse((o) => { if (!m && o.isMesh) m = o; }); return m; };
   let planetMesh = null, nightTex = null, entryStart = -1, warmFrames = -1, readySent = false, readyAfterWarm = false, introDone = !state.introActive;
   const warmQueue = [];
+  const compile = () => { camera.layers.set(LAYERS.ENTIRE_SCENE); renderer.compile(scene, camera); };
   const marks = (window.__sceneMarks = []);
   const timed = (label, fn) => () => { const t = performance.now(); fn(); marks.push([label, Math.round(t), Math.round(performance.now() - t)]); };
   const ENTRY_DUR = 2.6, ENTRY_START_Y = -6.5;
@@ -324,15 +326,20 @@ gl_FragColor.rgb += glint * waterMask * dayAmt * oceanGlint * vec3(1.0, 0.97, 0.
       timed("planet map swap", () => { if (gltfMap) { planetMat.map = gltfMap; planetMat.needsUpdate = true; } }),
       timed("night map upload", () => { if (nightTex) { renderer.initTexture(nightTex); planetUniforms.nightBlendTexture.value = nightTex; } }),
       timed("markers", () => { try { buildMarkers(mesh); } catch (e) { console.warn("markers skipped", e); } }),
-      timed("compile (after swap)", () => { camera.layers.set(LAYERS.ENTIRE_SCENE); renderer.compile(scene, camera); }),
+      timed("compile (after swap)", compile),
       () => { readyAfterWarm = true; warmFrames = 2; },
     );
   }
+  // a dropped download (patchy campus or phone network) is tried again, so the earth does not silently go missing
+  const loadPlanet = (left = 3) => gltfLoader.load(PLANET_GLB, onPlanet, (e) => report("planet", e), (e) => {
+    console.warn("planet failed", e);
+    if (left > 0 && !state.disposed) setTimeout(() => loadPlanet(left - 1), 1500 * (4 - left));
+  });
   gltfLoader.load(LIGHTS_GLB, (g) => {
     prog.lights = 1; emit();
     const lm = firstMesh(g.scene); nightTex = lm && lm.material && lm.material.map;
-    gltfLoader.load(PLANET_GLB, onPlanet, (e) => report("planet", e), (e) => console.warn("planet failed", e));
-  }, (e) => report("lights", e), () => gltfLoader.load(PLANET_GLB, onPlanet, (e) => report("planet", e)));
+    loadPlanet();
+  }, (e) => report("lights", e), () => loadPlanet());
 
   /* ---------- land markers (radar pings on land) */
   function buildMarkers(mesh) {
@@ -392,8 +399,8 @@ gl_FragColor.rgb += glint * waterMask * dayAmt * oceanGlint * vec3(1.0, 0.97, 0.
   window.addEventListener("resize", resize); resize();
 
   warmQueue.push(
+    timed("compile (startup)", compile),
     () => { warmFrames = 1; },
-    timed("compile (startup)", () => { camera.layers.set(LAYERS.ENTIRE_SCENE); renderer.compile(scene, camera); }),
     () => on.onWarm(),
   );
   const clock = new THREE.Clock();
