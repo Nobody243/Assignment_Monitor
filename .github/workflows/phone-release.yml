@@ -100,8 +100,8 @@ jobs:
         if: startsWith(github.ref, 'refs/tags/phone-v')
         uses: softprops/action-gh-release@v2
         with:
-          # a run started by hand on a tag, or by the automatic release, publishes when "publish" is on; a pushed tag stays a draft
-          draft: ${{ !(github.event_name == 'workflow_dispatch' && inputs.publish) }}
+          # the phone app is not public for now: every release stays a draft, which only the repository's owner can see
+          draft: true
           prerelease: false
           # the repository's "latest release" is the desktop app's: its in-app updater and the website's download link follow it
           make_latest: false
