@@ -240,9 +240,9 @@
 
 /* ============================================================ open layout: content sits on the page, not in boxes
    (the screenshots, the feature wheel and the data table keep their frames) */
-.story-grid, .tl-card, .tl-card:hover, .privacy-grid article, .faq, .cta-card, .two-col > *, .option, .option.is-recommended,
+.story-grid, .tl-card, .tl-card:hover, .privacy-grid article, .faq, .two-col > *, .option, .option.is-recommended,
 .step, .cloud-card, .verify-card { background: none; border: 0; border-radius: 0; box-shadow: none; }
-.story-grid, .faq, .cta-card, .verify-card { padding-left: 0; padding-right: 0; }
+.story-grid, .faq, .verify-card { padding-left: 0; padding-right: 0; }
 .tl-card, .privacy-grid article, .two-col > *, .option, .step, .cloud-card { padding-left: 0; padding-right: 0; }
 .privacy-grid article, .cloud-card, .step, .option { border-top: 1px solid var(--line-2); }
 .privacy-grid article:hover, .option:hover, .tl-card:hover { transform: none; }
@@ -251,3 +251,6 @@
 .privacy-grid { grid-template-columns: repeat(4, 1fr); gap: 28px; }
 @media (max-width: 900px) { .privacy-grid { grid-template-columns: 1fr; grid-auto-rows: auto; } }
 .story-grid, .tl-card, .privacy-grid article, .faq, .two-col > *, .option, .step, .cloud-card { text-shadow: 0 1px 14px rgba(0, 0, 0, 0.95), 0 0 4px rgba(0, 0, 0, 0.9); }
+/* the closing call keeps its card, dark enough to read over the bright planet */
+.cta-card, .cta-card.compact { background: rgba(6, 7, 12, 0.86); border: 1px solid var(--line-2); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); box-shadow: 0 30px 80px rgba(0, 0, 0, 0.55); }
+.cta-card .lede { color: var(--ink-2); }
