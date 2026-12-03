@@ -87,7 +87,10 @@
 .cloud-step.is-dialog .cloud-win { max-width: 480px; justify-self: center; width: 100%; }
 .cloud-step-text .mono { display: block; margin-bottom: 10px; }
 .cloud-step-text h3 { margin-bottom: 10px; }
-.cloud-step-text p:last-child { color: var(--ink-3); font-size: var(--t-sm); max-width: 44ch; }
+.cloud-step-text p:last-child { color: var(--ink-2); font-size: var(--t-sm); max-width: 44ch; }
+/* the planet passes behind these: a soft feathered shade (no card edge) and a text shadow keep them readable */
+.cloud-step-text { position: relative; isolation: isolate; text-shadow: 0 1px 14px rgba(0, 0, 0, 0.95), 0 0 4px rgba(0, 0, 0, 0.9); }
+.cloud-step-text::before { content: ""; position: absolute; z-index: -1; inset: -48px -40px; pointer-events: none; background: radial-gradient(closest-side, rgba(4, 5, 10, 0.82), rgba(4, 5, 10, 0.6) 55%, transparent); }
 .cloud-win .shot-body { line-height: 0; }
 .cloud-win .shot-body img { display: block; width: 100%; height: auto; }
 .cloud-notes .plain-list { margin-top: 10px; }
