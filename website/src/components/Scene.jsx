@@ -8,6 +8,8 @@ import { reduceMotion } from "../lib/scroll.jsx";
 export default function Scene() {
   const ref = useRef(null);
   const scene = useScene();
+  const done = useRef(false);                       // the intro can finish before the planet module arrives
+  done.current = scene.introDone;
   const [fallback, setFallback] = useState(false);
   useEffect(() => {
     let api = null, cancelled = false;
@@ -22,14 +24,14 @@ export default function Scene() {
       if (cancelled) return;
       try {
         api = createPlanet(ref.current, {
-          introActive: !reduceMotion(),
+          introActive: !reduceMotion() && !done.current,
           onProgress: (p) => scene.emit("progress", p),
           onWarm: () => scene.emit("warm"),
           onReady: () => scene.emit("ready"),
         });
       } catch (err) { fail(err); return; }
       scene.planet.current = api;
-      if (scene.introDone) { api.setIntroActive(false); api.startEntry(); }
+      if (done.current) { api.setIntroActive(false); api.startEntry(); }
     }).catch(fail);
     return () => { cancelled = true; if (api) api.dispose(); scene.planet.current = null; };
   }, []);   // eslint-disable-line react-hooks/exhaustive-deps
