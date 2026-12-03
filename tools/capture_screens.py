@@ -29,8 +29,11 @@ def main(out: Path, palette: str = "ember"):
     out.mkdir(parents=True, exist_ok=True)
     home = Path(tempfile.mkdtemp(prefix="am-shots-"))
     seed.seed(home)
+    with open(home / "settings.env", "a", encoding="utf-8") as f:   # the real default would show this PC's user name
+        print(r"LECTURES_DIR=C:\Users\Alex\Documents\Assignment Monitor\Lectures", file=f)
     env = dict(os.environ, ASSIGNMENT_MONITOR_HOME=str(home))
-    engine = subprocess.Popen([sys.executable, str(ROOT / "engine.py"), "--dev"], cwd=ROOT, env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    engine = subprocess.Popen([sys.executable, str(ROOT / "engine.py"), "--dev"], cwd=ROOT, env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                              creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))   # no console window while someone is working
     handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory=str(ROOT / "ui" / "dist"))
     handler.log_message = lambda *a, **k: None
     srv = http.server.ThreadingHTTPServer(("127.0.0.1", 5173), handler)
@@ -43,7 +46,7 @@ def main(out: Path, palette: str = "ember"):
             except Exception:
                 time.sleep(0.5)
         with sync_playwright() as p:
-            browser = p.chromium.launch(channel="chrome")
+            browser = p.chromium.launch(channel="chrome", headless=True)
             for theme in ("light", "dark"):
                 ctx = browser.new_context(viewport={"width": 1280, "height": 840}, device_scale_factor=1, color_scheme=theme)
                 ctx.add_init_script(f"localStorage.setItem('am-theme','{theme}');localStorage.setItem('am-palette','{palette}');localStorage.setItem('am-motion','off');")
@@ -58,7 +61,7 @@ def main(out: Path, palette: str = "ember"):
             browser.close()
     finally:
         srv.shutdown()
-        subprocess.run(["taskkill", "/F", "/T", "/PID", str(engine.pid)], capture_output=True) if os.name == "nt" else engine.terminate()   # the whole tree: the launcher spawns the real engine
+        subprocess.run(["taskkill", "/F", "/T", "/PID", str(engine.pid)], capture_output=True, creationflags=subprocess.CREATE_NO_WINDOW) if os.name == "nt" else engine.terminate()   # the whole tree: the launcher spawns the real engine
 
 
 if __name__ == "__main__":
