@@ -25,12 +25,12 @@ function ThemeSeg({ value, onChange }) {
    sit in a narrower window; Settings shots are the full app window. */
 const STEPS = [
   { n: "01", id: "cloud-off", kind: "app", title: "Settings → Cloud checks → Set up",
-    text: "Below Automatic checks. The section says what will happen and who does what: GitHub takes the phone and email alerts, your PC keeps the desktop and voice ones." },
-  { n: "02", id: "cloud-consent", kind: "dialog", title: "Read what goes where, then continue",
+    text: "Under Background and cloud. The section says what will happen and who does what: GitHub takes the phone and email alerts, your PC keeps the desktop and voice ones." },
+  { n: "02", id: "cloud-consent", kind: "dialog", h: 537, title: "Read what goes where, then continue",
     text: "A private repository in your own GitHub account, your login and channel keys stored there as encrypted secrets, and a copy of what the PC has already seen. Nothing passes through a server of ours. You need a free GitHub account." },
-  { n: "03", id: "cloud-code", kind: "dialog", title: "Sign in with a one-time code",
-    text: "The code is copied for you. Press Open GitHub, paste it, press Authorize. The window notices by itself and carries on; no password is typed into the app." },
-  { n: "04", id: "cloud-done", kind: "dialog", title: "Done. A first check is already running",
+  { n: "03", id: "cloud-code", kind: "dialog", h: 380, title: "Sign in with a one-time code",
+    text: "Open GitHub, enter the code and approve. The app carries on by itself; no password is typed into the app." },
+  { n: "04", id: "cloud-done", kind: "dialog", h: 227, title: "Done. A first check is already running",
     text: "Within a few minutes a test alert arrives on your phone and in your mailbox, and the result shows in Settings. From here on it runs at 07:43 and 18:37 Pakistan time." },
   { n: "05", id: "cloud-on", kind: "app", title: "Afterwards",
     text: "Settings shows the last run and its result, with Run now and Open on GitHub beside it. Changing your password, phone, email or what to track on the PC updates the cloud automatically, and so does an app update. Turn off removes the secrets and the workflow." },
@@ -72,7 +72,7 @@ export default function Cloud() {
                   <p>{s.text}</p>
                 </div>
                 <Window title={s.kind === "dialog" ? "Cloud checks" : "Assignment Monitor — Settings"} className="cloud-win">
-                  <div className="shot-body"><img src={shot(s.id, theme)} alt={`${s.title} (${theme} theme)`} width={s.kind === "dialog" ? 560 : 1278} height={s.kind === "dialog" ? 540 : 830} loading="lazy" /></div>
+                  <div className="shot-body"><img src={shot(s.id, theme)} alt={`${s.title} (${theme} theme)`} width={s.kind === "dialog" ? 512 : 1280} height={s.h || 840} loading="lazy" /></div>
                 </Window>
               </Reveal>
             ))}
