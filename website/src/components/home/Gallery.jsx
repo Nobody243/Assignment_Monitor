@@ -76,7 +76,7 @@ export default function Gallery() {
   return (
     <section id="screens">
       <div className="wrap gallery">
-        <SectionHead kicker="Screens" title="Calm by design." />
+        <SectionHead kicker="Screens" title="Your whole semester, one window." />
         <Reveal className="gallery-controls">
           <Seg label="Screen" options={SCREENS} value={screen} onChange={(id) => { setAuto(false); pick(id); }} progress={auto ? progress : null} />
           <Seg label="Theme" options={[{ id: "dark", label: "Dark" }, { id: "light", label: "Light" }]} value={theme} onChange={setTheme} />

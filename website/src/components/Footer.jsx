@@ -37,7 +37,7 @@ export default function Footer() {
               <li><Ext href={LINKS.readmeSource}>Run from source</Ext></li>
             </ul></div>
             <div><h3>Explore</h3><ul>
-              <li><Link to="/#story">Tour</Link></li><li><Link to="/#features">Features</Link></li><li><Link to="/#screens">Screens</Link></li>
+              <li><Link to="/#features">Features</Link></li><li><Link to="/#screens">Screens</Link></li>
               <li><Link to="/faq">FAQ</Link></li>
               <li><Link to="/guide/bahria-attendance">The 75% attendance rule</Link></li>
               <li><Link to="/guide/bahria-lms-deadlines">LMS deadlines and extensions</Link></li>

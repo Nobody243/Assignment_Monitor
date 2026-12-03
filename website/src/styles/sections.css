@@ -1,7 +1,7 @@
 /* ============================================================ hero */
 /* the hero is one screen: eyebrow, two-line headline, a three-line lede at most, the two buttons and one row of
    pills, with every gap scaling with the viewport height so a 720px laptop shows all of it */
-.hero { position: relative; min-height: 100svh; padding: calc(var(--nav-h) + clamp(24px, 6vh, 64px)) 0 clamp(24px, 8vh, 96px); display: flex; align-items: flex-start; justify-content: center; text-align: center; }
+.hero { position: relative; min-height: 88svh; padding: calc(var(--nav-h) + clamp(24px, 6vh, 64px)) 0 clamp(24px, 8vh, 96px); display: flex; align-items: flex-start; justify-content: center; text-align: center; }
 .hero-copy { position: relative; z-index: 2; max-width: 880px; display: flex; flex-direction: column; align-items: center; transform-origin: 50% 60%; }
 .hero-copy::before { content: ""; position: absolute; inset: -14% -22% -6%; z-index: -1; pointer-events: none; border-radius: 50%;
   background: radial-gradient(ellipse at 50% 45%, rgba(7, 8, 13, 0.55) 0%, rgba(7, 8, 13, 0.28) 45%, rgba(7, 8, 13, 0) 70%);
@@ -183,15 +183,17 @@
 .privacy-grid article:hover { border-color: var(--line-2); transform: translateY(-3px); }
 .privacy-grid .mono { display: block; margin-bottom: 12px; color: var(--accent); }
 .privacy-grid h3 { margin-bottom: 10px; } .privacy-grid p { color: var(--ink-3); font-size: var(--t-sm); }
-.links { display: flex; gap: 22px; flex-wrap: wrap; margin-top: 40px; font-family: var(--mono); font-size: var(--t-xs); letter-spacing: 0.06em; text-transform: uppercase; }
+.links { display: flex; gap: 22px; flex-wrap: wrap; margin-top: 22px; font-family: var(--mono); font-size: var(--t-xs); letter-spacing: 0.06em; text-transform: uppercase; }
 .links a { color: var(--ink-2); border-bottom: 1px solid var(--line-2); padding-bottom: 3px; transition: color var(--d-1), border-color var(--d-1); } .links a:hover { color: #fff; border-color: #fff; }
 @media (max-width: 860px) { .privacy-grid { grid-template-columns: 1fr; grid-auto-rows: auto; gap: 16px; } }   /* one column: each card its own height */
 
 /* ============================================================ faq */
+#faq .section-head, #faq .links { max-width: 860px; margin-left: auto; margin-right: auto; }
+.faq-page .faq, #faq .faq { margin-left: auto; margin-right: auto; }
 .faq { max-width: 860px; padding: 8px 28px; border-radius: var(--r-4); background: var(--glass); border: 1px solid var(--line); }
 .faq-item { border-top: 1px solid var(--line); }
 .faq-item:first-child { border-top: 0; }
-.faq-q { width: 100%; text-align: left; padding: 22px 0; font-weight: 600; font-size: var(--t-md); display: flex; justify-content: space-between; gap: 16px; align-items: center; letter-spacing: -0.01em; color: var(--ink-1); transition: color var(--d-1); }
+.faq-q { width: 100%; text-align: left; padding: 16px 0; font-weight: 600; font-size: var(--t-md); display: flex; justify-content: space-between; gap: 16px; align-items: center; letter-spacing: -0.01em; color: var(--ink-1); transition: color var(--d-1); }
 .faq-q:hover { color: var(--accent-2); }
 .faq-q i { position: relative; flex: none; width: 28px; height: 28px; }
 .faq-q i::before, .faq-q i::after { content: ""; position: absolute; left: 50%; top: 50%; width: 14px; height: 1.5px; background: var(--accent); transform: translate(-50%, -50%); transition: transform var(--d-2) var(--ease-out); }
@@ -202,11 +204,11 @@
 @media (max-width: 640px) { .faq { padding: 4px 18px; } .faq-q { font-size: var(--t-base); padding: 18px 0; } }
 
 /* ============================================================ cta */
-.cta { text-align: center; padding: 140px 0; border-top: 1px solid var(--line); }
+.cta { text-align: center; padding: 64px 0; border-top: 1px solid var(--line); }
 .cta h2 { font-size: var(--h-page); line-height: var(--lh-tight); max-width: 16ch; margin: 18px auto 20px; }
 .cta .lede { margin: 0 auto 32px; }
 .cta .hero-cta { justify-content: center; margin-top: 0; }
-@media (max-width: 640px) { .cta { padding: 90px 0; } }
+@media (max-width: 640px) { .cta { padding: 44px 0; } }
 
 /* ============================================================ tour on phones and tablets: swipeable cards with zoomed crops */
 .story-m { padding: 0 0 var(--section); }

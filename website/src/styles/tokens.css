@@ -55,7 +55,7 @@
 
   /* space, radius, layout */
   --s-1: 4px; --s-2: 8px; --s-3: 12px; --s-4: 16px; --s-5: 24px; --s-6: 32px; --s-7: 48px; --s-8: 64px; --s-9: 96px;
-  --section: clamp(72px, 10vw, 120px);
+  --section: clamp(40px, 5vw, 60px);
   --gutter: clamp(16px, 4vw, 40px); --max: 1200px; --nav-h: 72px;
   --r-1: 8px; --r-2: 12px; --r-3: 16px; --r-4: 22px; --r-5: 28px; --r-pill: 999px;
   /* every information box on the site: same inset and corner, so rows of boxes read as one set */
