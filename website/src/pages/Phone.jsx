@@ -94,7 +94,7 @@ export default function Phone() {
   return (
     <>
       <PageHero kicker="Phone alerts" title={<>Alerts, <span className="heading-accent">on your phone.</span></>}
-        lede="Get your PC's alerts on this phone. No app, no account." />
+        lede="Assignment Monitor on your PC can push its alerts here: deadlines, attendance, exam seats, announcements, new notes. No app to install, no account, nothing stored anywhere but this phone and your PC." />
       <section className="phone-page">
         <div className="wrap">
           <Reveal className="cta-card compact phone-card">

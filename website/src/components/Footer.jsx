@@ -19,7 +19,7 @@ export default function Footer() {
         <div className="footer-top">
           <div className="footer-brand">
             <Link className="brand footer-brand-link" to="/"><img src="/assets/logo.svg?v=2" alt="" width="34" height="34" /><span>Assignment Monitor<small>for Bahria University LMS</small></span></Link>
-            <p>A free, open-source tool by a Bahria student.</p>
+            <p>A small, honest tool that reads your LMS so you don't have to. Built by a Bahria student, for Bahria students. Free forever, open source, and it never phones home.</p>
             <div className="footer-cta">
               {IS_WINDOWS
                   ? <Link className="btn btn-accent" to={DOWNLOAD_PATH.setup} data-download-page="setup">Download <small>v{rel.version}</small></Link>
@@ -37,7 +37,7 @@ export default function Footer() {
               <li><Ext href={LINKS.readmeSource}>Run from source</Ext></li>
             </ul></div>
             <div><h3>Explore</h3><ul>
-              <li><Link to="/#features">Features</Link></li><li><Link to="/#screens">Screens</Link></li>
+              <li><Link to="/#story">Tour</Link></li><li><Link to="/#features">Features</Link></li><li><Link to="/#screens">Screens</Link></li>
               <li><Link to="/faq">FAQ</Link></li>
               <li><Link to="/guide/bahria-attendance">The 75% attendance rule</Link></li>
               <li><Link to="/guide/bahria-lms-deadlines">LMS deadlines and extensions</Link></li>

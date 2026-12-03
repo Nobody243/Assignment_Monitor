@@ -57,7 +57,7 @@ export default function GpaCalculator() {
   return (
     <>
       <PageHero kicker="Tool · Results" title="Bahria GPA and CGPA calculator"
-        lede="Add your courses and grades to see your GPA and CGPA. Nothing leaves your browser." />
+        lede="Add your courses, pick the grades, and see your semester GPA and your CGPA. Set a target to see what grades get you there. It runs in your browser: nothing you type is sent anywhere, and your entries stay only in this browser so they are there next time." />
       <section className="calc">
         <div className="wrap calc-wrap">
           <Reveal className="calc-card">

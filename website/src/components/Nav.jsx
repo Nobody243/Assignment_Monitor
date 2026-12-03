@@ -11,7 +11,7 @@ import { DownloadActions, PlatformNote } from "./DownloadActions.jsx";
 
 /* The bar shows only the few things most visitors want; everything else sits under "More" (and in the footer). */
 const TOP = [["/download", "Download"], ["/gpa-calculator", "GPA calculator"], ["/privacy", "Privacy"]];
-const SECTIONS = [["features", "Features"], ["screens", "Screens"]];
+const SECTIONS = [["story", "Tour"], ["features", "Features"], ["screens", "Screens"]];
 const MORE_PAGES = [["/cloud", "Cloud checks"], ["/faq", "FAQ"]];
 const PAGES = [...TOP, ...MORE_PAGES];
 

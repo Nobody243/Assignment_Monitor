@@ -76,7 +76,7 @@ export default function Gallery() {
   return (
     <section id="screens">
       <div className="wrap gallery">
-        <SectionHead kicker="Screens" title="Your whole semester, one window." />
+        <SectionHead kicker="Screens" title="Calm by design." lede="Nothing blinks, nothing nags. What you need is a glance away; the rest stays out of the way." />
         <Reveal className="gallery-controls">
           <Seg label="Screen" options={SCREENS} value={screen} onChange={(id) => { setAuto(false); pick(id); }} progress={auto ? progress : null} />
           <Seg label="Theme" options={[{ id: "dark", label: "Dark" }, { id: "light", label: "Light" }]} value={theme} onChange={setTheme} />
@@ -97,6 +97,13 @@ export default function Gallery() {
               <i className="gallery-glare" aria-hidden="true" />
             </motion.div>
           </div>
+          <p className="gallery-caption" aria-live="polite">
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.span key={screen} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: 0.3 }} style={{ display: "block" }}>
+                {current.caption}
+              </motion.span>
+            </AnimatePresence>
+          </p>
         </Reveal>
       </div>
     </section>

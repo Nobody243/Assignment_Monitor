@@ -40,7 +40,7 @@ export default function Steps() {
   return (
     <section id="how">
       <div className="wrap">
-        <SectionHead kicker="Setup" title={<>Set up in <span className="heading-accent">three minutes.</span></>} />
+        <SectionHead kicker="Setup" title={<>Three minutes, then <span className="heading-accent">forget about it.</span></>} />
         <div className="tl" ref={tl}>
           <svg className="tl-line tl-line-h" viewBox="0 0 1200 40" preserveAspectRatio="none" aria-hidden="true">{lines(H)}</svg>
           <svg className="tl-line tl-line-v" viewBox="0 0 40 1200" preserveAspectRatio="none" aria-hidden="true">{lines(V)}</svg>

@@ -13,15 +13,16 @@ const DATA = [
   ["With cloud checks on: the same login and keys, plus the cache", "a private repository in your own GitHub account", "Sealed on your PC with the repository's key and kept as GitHub Actions secrets; the cache is files in the private repository. Only if you turn it on."],
 ];
 const NETWORK = [
-  ["The portal", "cms.bahria.edu.pk and lms.bahria.edu.pk over HTTPS, to read your own pages."],
-  ["Your channels", "Your mail server and phone, only if you turn them on."],
-  ["GitHub", "The update check, and cloud checks if on."],
-  ["Browser engine", "Downloaded once if Chrome is missing."],
+  ["The portal", "cms.bahria.edu.pk and lms.bahria.edu.pk over HTTPS, to do exactly what you would do by hand: sign in and open your own pages. It only ever reads."],
+  ["Your channels", "Only if you turn them on: your own mail server over TLS, and your phone's browser push service. Pairing a phone uses a public ntfy relay for ten minutes, carrying ciphertext only."],
+  ["GitHub", "The optional update check reads the newest release number from api.github.com. With cloud checks on, the app also manages your private repository there."],
+  ["Browser engine", "Only if Google Chrome is not installed: downloaded once from Microsoft's Playwright CDN."],
 ];
 const NOT = [
-  "No data goes to the author or third parties.",
-  "It only writes when you press Upload, Replace or Delete and confirm.",
-  "No analytics or crash reports.",
+  "It does not send your credentials or your data to the author or to any third party.",
+  "It does not access anyone else's account or data.",
+  "It changes nothing on the portal on its own: it only reads. The one exception is when you press Upload, Replace or Delete on an assignment and confirm; it never posts or submits in the background.",
+  "It does not collect analytics, crash reports, or usage statistics.",
 ];
 
 export default function Privacy() {
@@ -29,7 +30,7 @@ export default function Privacy() {
   return (
     <>
       <PageHero kicker="Privacy & security" title={<>No server. No account. <span className="heading-accent">Nothing leaves your PC.</span></>}
-        lede="An independent student project, not affiliated with Bahria University.">
+        lede="Assignment Monitor is an independent, open-source student project. It is not affiliated with, endorsed by, or supported by Bahria University. Here is exactly what it keeps and who it talks to.">
         <Button href={LINKS.privacy} external>Full privacy &amp; terms</Button>
         <Button href={LINKS.security} external variant="quiet">Security notes</Button>
       </PageHero>
@@ -45,7 +46,7 @@ export default function Privacy() {
 
       <section>
         <div className="wrap">
-          <SectionHead kicker="What it stores" title="Everything in one folder on your PC." lede="%LOCALAPPDATA%\Assignment Monitor" />
+          <SectionHead kicker="What it stores" title="Everything in one folder on your PC." lede="%LOCALAPPDATA%\Assignment Monitor. Running from source, the same files live in the project folder and are git-ignored. The last row applies only if you turn on cloud checks." />
           <Reveal className="table-card">
             <table className="data-table">
               <thead><tr><th>Data</th><th>Where it lives</th><th>Protection</th></tr></thead>
@@ -58,13 +59,15 @@ export default function Privacy() {
       <section>
         <div className="wrap two-col">
           <Reveal>
+            <p className="mono">Network</p>
             <h2 className="h-md">The portal, and what you switch on.</h2>
             <ol className="plain-list">{NETWORK.map(([t, d]) => <li key={t}><b>{t}</b><span>{d}</span></li>)}</ol>
           </Reveal>
           <Reveal delay={0.1}>
+            <p className="mono">What it does not do</p>
             <h2 className="h-md">Read-only, unless you say so.</h2>
             <ul className="plain-list ticks">{NOT.map((t) => <li key={t}><span>{t}</span></li>)}</ul>
-            <h2 className="h-md">Your side</h2>
+            <p className="mono">Your side</p>
             <ul className="plain-list ticks">
               <li><span>Use it only with your own account.</span></li>
               <li><span>Anyone who can sign in to your Windows account can open the app, so keep your PC secure.</span></li>
@@ -77,7 +80,9 @@ export default function Privacy() {
       <section>
         <div className="wrap">
           <Reveal className="cta-card compact">
-            <h2 className="h-md">Uninstalling offers to delete your data.</h2>
+            <p className="mono">Deleting your data</p>
+            <h2 className="h-md">Uninstall asks you.</h2>
+            <p className="lede">Uninstalling closes the app, removes the background tasks and the program, and asks whether to delete your saved sign-in and cached data as well. Say yes and nothing remains.</p>
             <div className="hero-cta"><Button to="/download">Download guide</Button><Button href={LINKS.repo} external variant="quiet">Read the source</Button></div>
           </Reveal>
         </div>

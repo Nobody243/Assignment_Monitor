@@ -148,7 +148,8 @@ export default function Features() {
     <section id="features">
       <div className="wrap">
         <div className="feat-head">
-          <SectionHead title={<>Everything the portal <span className="heading-accent">won't tell you.</span></>} />
+          <SectionHead kicker="What it does" title={<>Small tool. <span className="heading-accent">Does the boring part.</span></>}
+            lede="It does on your PC exactly what you would do by hand in a browser, on a schedule, and tells you only what matters." />
           <div className="feat-nav">
             <button type="button" className="feat-arrow" onClick={() => step(-1)} aria-label="Previous feature">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M15 6l-6 6 6 6" /></svg>
@@ -162,13 +163,13 @@ export default function Features() {
       <div className="feat-wheel" ref={wheel} role="region" aria-roledescription="carousel" aria-label="Features, drag to spin or use the arrow keys" tabIndex={0}
         onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp} onPointerEnter={onEnter} onPointerLeave={onLeave} onKeyDown={onKey}>
         <div className="feat-ring" ref={ring}>
-          {FEATURES.map((f, i) => <Card f={f} i={i} key={f.title} refFn={(el) => { cards.current[i] = el; }} />)}
+          {FEATURES.map((f, i) => <Card f={f} i={i} key={f.n} refFn={(el) => { cards.current[i] = el; }} />)}
         </div>
       </div>
       <div className="wrap">
         <div className="feat-dots" role="tablist" aria-label="Feature">
           {FEATURES.map((f, i) => (
-            <button key={f.title} type="button" role="tab" aria-selected={i === idx} aria-label={f.title} onClick={() => goTo(i)} />
+            <button key={f.n} type="button" role="tab" aria-selected={i === idx} aria-label={f.title} onClick={() => goTo(i)} />
           ))}
         </div>
       </div>

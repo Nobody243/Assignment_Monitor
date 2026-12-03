@@ -10,8 +10,8 @@ export default function Cta() {
   return (
     <section className="cta">
       <Reveal className="wrap cta-card">
-        <h2>Install once. <span className="heading-accent">Stop checking.</span></h2>
-        <p className="lede">Free and open source.</p>
+        <h2>Stop orbiting the LMS. <span className="heading-accent">Start being told.</span></h2>
+        <p className="lede">Free, open source, three minutes to set up.</p>
         <div className="hero-cta">
           <DownloadActions size="lg" secondary="guide" showSize={false} />
           <Button href={rel.pageUrl} external size="lg" variant="quiet">Release notes</Button>

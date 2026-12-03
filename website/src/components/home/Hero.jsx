@@ -26,7 +26,7 @@ export default function Hero() {
             {WORDS.map((w) => <span className="w" key={w} aria-hidden="true"><motion.span variants={word}>{w}</motion.span></span>)}
             <span className="w" aria-hidden="true"><motion.span className="heading-accent hero-accent" variants={word}>again.</motion.span></span>
           </h1>
-          <motion.p className="lede" variants={rise}>A free Windows app that checks the Bahria LMS for you and reminds you about deadlines, attendance and exams.</motion.p>
+          <motion.p className="lede" variants={rise}>It watches the Bahria portal so you don't have to, and tells you the moment something changes: out loud at your desk, on your phone, or by email.</motion.p>
           <motion.div className="hero-cta" variants={rise}>
             <DownloadActions size="lg" secondary="none" />
           </motion.div>
