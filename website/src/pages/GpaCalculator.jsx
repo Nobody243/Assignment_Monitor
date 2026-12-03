@@ -126,7 +126,7 @@ export default function GpaCalculator() {
 
             <div className="calc-cta">
               <p><b>Do this automatically.</b> Assignment Monitor reads your real transcript from the CMS, keeps every semester, lets you try grades on the running one, and tells you the moment a result is posted. It also watches deadlines, attendance and exams.</p>
-              <div className="hero-cta"><Button to="/download">Download the app</Button><Button to="/phone-app" variant="quiet">Android app</Button></div>
+              <div className="hero-cta"><Button to="/download">Download the app</Button></div>
             </div>
           </Reveal>
 

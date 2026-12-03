@@ -8,12 +8,8 @@ name: Auto release (phone)
 # It needs the four Android signing secrets (mobile/RELEASE.md). Until they exist this workflow only says so and does
 # nothing, so no version numbers are used up on releases that cannot be built.
 # Put [skip release] in a commit message to push a phone change without releasing it.
+# PAUSED 2026-12-03: the phone app is withdrawn until it works well. To resume, restore the push trigger from git history.
 on:
-  push:
-    branches: ["main"]
-    paths:
-      - "mobile/**"
-      - "!mobile/**/*.md"
   workflow_dispatch:
 
 permissions:
