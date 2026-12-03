@@ -16,13 +16,6 @@ const TICKS = Array.from({ length: 60 }, (_, i) => {
    floats up underneath. The counter is always moving: it starts gently, slows (never stops) while something is still
    loading, and speeds up once everything is in. Its speed changes smoothly, so there are no jumps. The page itself
    loads behind it. Gives up waiting at 7 s; skipped for reduced motion. */
-/* A returning visitor (the intro played in this browser within the last week) skips it. */
-const SEEN_KEY = "am-intro-seen";
-function returningVisitor() {
-  try { const t = Number(localStorage.getItem(SEEN_KEY)); return Boolean(t) && Date.now() - t < 7 * 864e5; } catch { return false; }
-}
-function markSeen() { try { localStorage.setItem(SEEN_KEY, String(Date.now())); } catch { /* private mode: it just plays again next time */ } }
-
 export default function Intro() {
   const scene = useScene();
   const scrollApi = useScroll(); const scrollRef = useRef(scrollApi); scrollRef.current = scrollApi;
@@ -31,8 +24,7 @@ export default function Intro() {
   const root = useRef(null), pctEl = useRef(null), statusEl = useRef(null), arc = useRef(null), tip = useRef(null), ticksG = useRef(null), stagesEl = useRef(null);
 
   useEffect(() => {
-    if (reduceMotion() || returningVisitor()) { setGone(true); scene.finishIntro(); return undefined; }
-    markSeen();
+    if (reduceMotion()) { setGone(true); scene.finishIntro(); return undefined; }
     document.documentElement.classList.add("is-intro"); window.scrollTo(0, 0); scrollRef.current.stop();
     const el = root.current;
     const ticks = Array.from(ticksG.current.querySelectorAll("line"));
