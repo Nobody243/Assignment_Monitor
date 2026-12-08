@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.9.10 - 2026-12-08
 
 - "Share with my phone" is gone from Settings (the phone app is withdrawn from public for now; Cloud checks still write its summary file). The GitHub sign-in it kept on this PC is forgotten the next time settings are saved. Phone notifications (Settings, Phone, email and calendar) are unchanged.
 - The "Pair a phone" window keeps the same QR code until it closes; before, a redraw of Settings could replace it while the phone was scanning, and the phone then answered a code the PC had stopped watching.
