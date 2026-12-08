@@ -55,3 +55,28 @@ def test_announcements_are_clipped_and_capped():
     s = summary.build({"announcements": many})
     assert len(s["announcements"]) == summary.MAX_ANNOUNCEMENTS
     assert len(s["announcements"][0]["title"]) <= 120 and len(s["announcements"][0]["text"]) <= 600
+
+
+def test_write_summary_is_atomic_and_never_raises(monkeypatch, tmp_path):
+    import cloud_check
+    import config
+    import engine
+    monkeypatch.setattr(config, "BASE_DIR", tmp_path)
+    monkeypatch.setattr(engine, "build_state", lambda: {"assignments": [], "meta": {"student_name": "Alex Morgan"}})
+    cloud_check.write_summary()
+    assert json.loads((tmp_path / "summary.json").read_text(encoding="utf-8"))["student"]["name"] == "Alex Morgan"
+    assert not (tmp_path / "summary.json.tmp").exists()                   # swapped in, nothing left behind
+    monkeypatch.setattr(engine, "build_state", lambda: (_ for _ in ()).throw(RuntimeError("boom")))
+    cloud_check.write_summary()                                           # a failure here is swallowed
+    assert json.loads((tmp_path / "summary.json").read_text(encoding="utf-8"))["student"]["name"] == "Alex Morgan"   # old file intact
+
+
+def test_a_failed_check_does_not_rewrite_the_summary(monkeypatch):
+    import cloud_check
+    import jobs
+    calls = []
+    monkeypatch.setattr(jobs, "run_check", lambda headless=True: 3)
+    monkeypatch.setattr(cloud_check, "write_summary", lambda: calls.append(1))
+    assert cloud_check.main(["cloud_check.py", "check"]) == 3 and not calls
+    monkeypatch.setattr(jobs, "run_check", lambda headless=True: 0)
+    assert cloud_check.main(["cloud_check.py", "check"]) == 0 and calls == [1]
