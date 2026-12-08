@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- "Share with my phone" is gone from Settings, and Cloud checks no longer write the phone app's summary file to GitHub: the phone app is withdrawn for now. The GitHub sign-in it kept on this PC is forgotten the next time settings are saved. Phone notifications (Settings, Phone, email and calendar) are unchanged.
+- The "Pair a phone" window keeps the same QR code until it closes; before, a redraw of Settings could replace it while the phone was scanning, and the phone then answered a code the PC had stopped watching.
+
 ## 1.9.9 - 2026-11-22
 
 - Clicking a desktop notification now opens the app (or brings it to the front if it is already running). The Snooze and Done buttons on reminders still work as before without opening a window.

@@ -34,10 +34,6 @@ The app is provided "as is" under the MIT license, without warranty of any kind.
 - **Phone pushes** use the Web Push standard. The signing keys are generated on your PC. When you pair a phone, the page on assignment-monitor.saaddev.top hands your PC the phone's push address once, encrypted with a key that only the QR code carried, through a single-use topic on a public ntfy relay (ntfy.sh, or one of three other public instances when that one is rate-limiting the phone's network); the relay sees only ciphertext and the topic is never used again. After that, alerts travel from your PC to the phone's browser push service (Google's, Apple's or Mozilla's, depending on the browser), encrypted end to end as the standard requires. The website has no accounts and no database and cannot see who paired or what is sent.
 - **Calendar** writes an .ics file in Documents › Assignment Monitor on your PC. If you also enable invites, they go out by the email channel above.
 
-## Share with my phone (optional, off by default)
-
-For the phone app (not the notification phone above). Turned on in Settings, Background. After a check that finds something new, the app writes one file, `state/summary.json`, to a **private repository** (`assignment-monitor-cloud`) in your own GitHub account: your name, semester, deadlines and submission status, attendance, exams with room and seat, timetable, results and the text of recent announcements. The phone app signs in to the same GitHub account and reads it. Your portal password, your enrollment number's password, your channel keys and your settings are never in it, and nothing else is written to the repository. The app signs in to GitHub with the device flow and asks only for the `repo` permission (it covers every repository in your account; the app touches only the one above), and keeps the token encrypted on your PC like the other secrets. If cloud checks are on, the cloud runner writes the same file and the PC does not. Turning it off forgets the token on your PC; the repository and the file in it stay until you delete them on GitHub. Nothing passes through a server of ours.
-
 ## Cloud checks (optional, off by default)
 
 Everything above happens on your PC, so a PC that is switched off checks nothing. Cloud checks move the same check to GitHub's machines, inside your own GitHub account, and change the privacy picture in one way, which the app spells out before you agree:
@@ -49,35 +45,3 @@ Everything above happens on your PC, so a PC that is switched off checks nothing
 - Nothing passes through a server of ours: your PC talks to api.github.com, and GitHub's machines talk to the portal and to your channels. GitHub's own terms and privacy policy apply to what is stored there.
 
 Turning cloud checks off removes the secrets and the workflow from the repository and the token from your PC; the empty repository is yours to delete on GitHub (the app opens the page for you).
-
-## The phone app (optional, separate from the desktop app)
-
-The Android phone app shows your deadlines, attendance, exams, timetable, results and announcements and reminds you. It
-has no server and no account of ours:
-
-- **What it reads.** One small file, `state/summary.json`, from your own private GitHub repository (written by the desktop
-  app, by Cloud checks, or by Share with my phone). It contains your name, semester, deadlines, attendance, exam seats,
-  timetable, announcements and grades. It never contains your portal password or any token.
-- **What it keeps.** Your GitHub sign-in (in the Android Keystore) and the last summary it read (in the app's private
-  storage), so it opens offline. Cloud and device-to-device backups are switched off for the app. An optional lock asks for
-  your fingerprint, face or PIN, using Android's own lock; the app never sees them. Signing out deletes everything it
-  kept, including the scheduled reminders.
-- **Where it connects.** Only `github.com` (to sign in) and `api.github.com` (to read that one file and, if you use the
-  phone-only setup below, to set up your repository), over HTTPS. It never contacts the portal. No analytics, no crash
-  reports, no advertising.
-- **Setting up from the phone (optional).** If you do not use the desktop app (or want the phone to manage it), "Set up from this phone" sets up Cloud checks from the phone,
-  the same way the desktop does. You sign in to GitHub with a code (the app asks for the `repo` and `workflow`
-  permissions), then type your portal enrollment number and password **once**. The phone encrypts them with your
-  repository's public key and sends them over HTTPS to GitHub, where they are stored as Actions secrets of your own private
-  repository `assignment-monitor-cloud`; GitHub's machines use them to sign in to the portal twice a day. They go to GitHub
-  and nowhere else, never to us. The phone does **not** keep the password (not on disk, not in secure storage, not in a
-  log) and clears the field when the setup is done. You can replace it (Settings, Cloud checks, Change portal login) or
-  turn Cloud checks off, which deletes the secrets and the workflow from your repository; the repository itself stays until
-  you delete it on GitHub. The statement above that the summary never contains your portal password still holds; what
-  changes is that, in this setup, the password is typed on the phone once and then lives encrypted at GitHub, as described
-  under Cloud checks.
-- **Sign-in choice.** GitHub's normal sign-in lets the app act on all your repositories; the app only reads one file. You can
-  instead give it a fine-grained token limited to that one repository, read-only.
-- **Files it makes.** A calendar file and a timetable picture or PDF, made on the phone and handed to Android's share
-  sheet. The app does not send them anywhere itself.
-

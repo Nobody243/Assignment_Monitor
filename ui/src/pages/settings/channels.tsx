@@ -20,6 +20,9 @@ function PairDialog({ open, onClose, onPaired }: { open: boolean; onClose: () =>
   const [status, setStatus] = useState('Waiting for the phone to open the link…')
   const [error, setError] = useState('')
   const alive = useRef(false)
+  // the latest callbacks, read when needed: a redraw of Settings must not restart the pairing (a new QR code would
+  // leave the phone answering one the PC has stopped watching)
+  const done = useRef({ onClose, onPaired }); done.current = { onClose, onPaired }
 
   useEffect(() => {
     if (!open) return
@@ -32,13 +35,13 @@ function PairDialog({ open, onClose, onPaired }: { open: boolean; onClose: () =>
           await new Promise(r => setTimeout(r, 2000))
           if (!alive.current) break
           const r = await pairPoll()
-          if (r.status === 'paired') { alive.current = false; toast.success(`Phone paired${r.device ? `: ${r.device}` : ''}.`); onPaired(); onClose(); return }
+          if (r.status === 'paired') { alive.current = false; toast.success(`Phone paired${r.device ? `: ${r.device}` : ''}.`); done.current.onPaired(); done.current.onClose(); return }
           setStatus(r.status === 'opened' ? 'The phone opened the page. Tap “Allow notifications and pair” there.' : 'Waiting for the phone to open the link…')
         }
       } catch (e) { setError(e instanceof Error ? e.message : 'Pairing failed.') }
     })()
     return () => { alive.current = false; void pairCancel().catch(() => undefined) }
-  }, [open, onClose, onPaired])
+  }, [open])
 
   return (
     <Dialog open={open} onOpenChange={o => { if (!o) onClose() }}>

@@ -119,7 +119,7 @@ def api(token: str, method: str, path: str, body: dict | None = None, ok=(200, 2
 # ---------------------------------------------------------------------------- device sign-in
 def device_start(scope: str = SCOPES) -> dict:
     """Begins GitHub's device flow. Returns {device_code, user_code, verification_uri, interval, expires_in}.
-    `scope` is what is asked of the student: Cloud checks needs `repo workflow`, sharing with the phone only `repo`."""
+    `scope` is what is asked of the student: Cloud checks needs `repo workflow`."""
     if not GITHUB_CLIENT_ID:
         raise CloudError("This build has no GitHub client id; cloud checks are not available.")
     status, data, _ = _request("POST", "https://github.com/login/device/code", form=True,

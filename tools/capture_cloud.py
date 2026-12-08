@@ -26,11 +26,10 @@ URL = "http://127.0.0.1:5173/#/settings/background"
 CORS = {"Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "*", "Access-Control-Allow-Methods": "GET,POST,OPTIONS"}
 
 
-# the phone sharing section is for an app that is not public, and the "installed app" note only appears on a source run
+# the "installed app" note only appears on a source run
 TIDY = """() => {
   const walk = [...document.querySelectorAll('*')].filter(e => !e.children.length);
   for (const e of walk) {
-    if (e.textContent.trim() === 'Share with my phone') { let n = e; while (n.parentElement && !n.parentElement.textContent.includes('Cloud checks (PC off)')) n = n.parentElement; n.style.display = 'none'; }
     if (e.textContent.includes('belong to the installed app')) e.textContent = 'A check each evening and after you sign in';
   }
 }"""
