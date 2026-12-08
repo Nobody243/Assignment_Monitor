@@ -165,6 +165,16 @@ def test_phone_pairing_gives_a_qr_and_saves_the_subscription(srv, monkeypatch):
     assert call("GET", "/api/settings")[1]["channels"]["push_paired"] is False
 
 
+def test_a_late_cancel_from_a_closed_window_does_not_end_the_new_pairing(srv, monkeypatch):
+    call, _j = srv
+    old = call("POST", "/api/pair/start")[1]["code"]
+    new = call("POST", "/api/pair/start")[1]["code"]                 # the window was closed and opened again
+    monkeypatch.setattr(channels, "pairing_poll", lambda pairing, timeout=4.0: None)
+    assert call("POST", "/api/pair/cancel", {"code": old})[0] == 200   # the old window's cancel arrives late
+    assert call("POST", "/api/pair/poll")[0] == 200                   # the new pairing is still there
+    assert call("POST", "/api/pair/cancel", {"code": new})[0] == 200
+    assert call("POST", "/api/pair/poll")[0] == 409
+
 def test_cloud_sign_in_never_exposes_the_device_code_or_the_token(srv, monkeypatch):
     call, job = srv
     assert call("POST", "/api/cloud/poll")[0] == 409 and call("POST", "/api/cloud/setup")[0] == 409

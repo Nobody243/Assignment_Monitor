@@ -391,8 +391,16 @@ def pair_poll(qs, body):
 
 
 def pair_cancel(qs, body):
+    """Cancels the pairing the closing window started, and only that one: a late cancel from a window that was closed
+    and opened again must not end the new pairing (the new window would then say "No pairing is in progress.")."""
+    import json
     global _pairing
-    _pairing = None
+    try:
+        code = json.loads(body or b"{}").get("code")
+    except (ValueError, AttributeError):
+        code = None
+    if _pairing and (not code or code == _pairing.get("code")):
+        _pairing = None
     return 200, {"ok": True}
 
 

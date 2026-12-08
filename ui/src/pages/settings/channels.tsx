@@ -27,10 +27,13 @@ function PairDialog({ open, onClose, onPaired }: { open: boolean; onClose: () =>
   useEffect(() => {
     if (!open) return
     alive.current = true
+    let code = ''   // this window's pairing; closing cancels it and no other
     setPairing(null); setError(''); setStatus('Waiting for the phone to open the link…')
     void (async () => {
       try {
-        setPairing(await pairStart())
+        const started = await pairStart(); code = started.code
+        if (!alive.current) { void pairCancel(code).catch(() => undefined); return }
+        setPairing(started)
         while (alive.current) {
           await new Promise(r => setTimeout(r, 2000))
           if (!alive.current) break
@@ -40,7 +43,7 @@ function PairDialog({ open, onClose, onPaired }: { open: boolean; onClose: () =>
         }
       } catch (e) { setError(e instanceof Error ? e.message : 'Pairing failed.') }
     })()
-    return () => { alive.current = false; void pairCancel().catch(() => undefined) }
+    return () => { alive.current = false; if (code) void pairCancel(code).catch(() => undefined) }
   }, [open])
 
   return (
