@@ -88,7 +88,7 @@ def main(out: Path):
         with sync_playwright() as p:
             browser = p.chromium.launch(channel="chrome", headless=True)
             for theme in ("light", "dark"):
-                def shot(target, name):
+                def shot(target, name, theme=theme):
                     target.wait_for_timeout(700) if hasattr(target, "wait_for_timeout") else time.sleep(0.7)
                     target.screenshot(path=str(out / f"shot-{name}-{theme}.png"))
                     print("wrote", name, theme)
