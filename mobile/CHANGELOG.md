@@ -1,5 +1,9 @@
 # Phone app changelog
 
+## 1.0.15 - 2026-12-16
+
+- Update dependencies (Playwright 1.66, pytest, ruff, UI patches, workflow actions)
+
 ## 1.0.14 - 2026-12-16
 
 - Update dependencies together (Electron, Playwright, lxml, UI libraries, actions); group Dependabot updates
