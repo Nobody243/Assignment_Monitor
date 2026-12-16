@@ -80,8 +80,15 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add mobile/pubspec.yaml mobile/lib/alerts.dart mobile/CHANGELOG.md
           git commit -m "Release phone ${{ steps.next.outputs.version }} [skip release]"
+          # Another release (desktop, phone, or the website's version file) can reach main first and the push is then
+          # refused: take its commit and try again. The tag is made only once the release commit is really on main.
+          for attempt in 1 2 3 4 5; do
+            git push origin main && break
+            if [ "$attempt" = 5 ]; then echo "::error::main kept moving, so nothing was released."; exit 1; fi
+            sleep $((attempt * 5))
+            git pull --rebase origin main
+          done
           git tag "${{ steps.next.outputs.tag }}"
-          git push origin main
           git push origin "${{ steps.next.outputs.tag }}"
 
       - name: Start the signed release build for the new tag

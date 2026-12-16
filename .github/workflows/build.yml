@@ -163,12 +163,17 @@ jobs:
           PY
           git config user.name "Nobody243"
           git config user.email "Nobody243@users.noreply.github.com"
-          git fetch --depth=1 origin main
-          git checkout -B main origin/main
-          mv -f latest.json website/public/latest.json
-          git add website/public/latest.json
-          git commit -m "Website: the latest release is ${GITHUB_REF_NAME} (written by the release build)" || exit 0
-          git push origin main
+          # another release can reach main between the fetch and the push: start again from the new main
+          for attempt in 1 2 3 4 5; do
+            git fetch --depth=1 origin main
+            git checkout -f -B main origin/main
+            cp -f latest.json website/public/latest.json
+            git add website/public/latest.json
+            git commit -m "Website: the latest release is ${GITHUB_REF_NAME} (written by the release build)" || exit 0
+            git push origin main && exit 0
+            sleep $((attempt * 5))
+          done
+          echo "::error::main kept moving, so the website was not told about the release."; exit 1
 
       - name: Refresh rolling "latest" pre-release (every commit on main)
         if: github.ref == 'refs/heads/main'
