@@ -1,6 +1,25 @@
 version: 2
 updates:
-  - { package-ecosystem: pip, directory: "/", schedule: { interval: weekly }, open-pull-requests-limit: 5 }
-  - { package-ecosystem: npm, directory: "/ui", schedule: { interval: weekly }, open-pull-requests-limit: 5 }
-  - { package-ecosystem: npm, directory: "/desktop", schedule: { interval: weekly }, open-pull-requests-limit: 5 }
-  - { package-ecosystem: github-actions, directory: "/", schedule: { interval: weekly } }
+  # one pull request per area each week, not one per package
+  - package-ecosystem: pip
+    directory: "/"
+    schedule: { interval: weekly }
+    groups: { python: { patterns: ["*"] } }
+  - package-ecosystem: npm
+    directory: "/ui"
+    schedule: { interval: weekly }
+    groups: { ui: { patterns: ["*"] } }
+    ignore:
+      # the Node types follow the Node version the project runs on; raise them together, by hand
+      - { dependency-name: "@types/node", update-types: ["version-update:semver-major"] }
+  - package-ecosystem: npm
+    directory: "/desktop"
+    schedule: { interval: weekly }
+    groups: { desktop: { patterns: ["*"] } }
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule: { interval: weekly }
+    groups: { actions: { patterns: ["*"] } }
+    ignore:
+      # code signing: move by hand, when a signed release can be checked
+      - { dependency-name: "signpath/github-action-submit-signing-request", update-types: ["version-update:semver-major"] }

@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Updated the parts the app is built on (Electron 45.7, Playwright 1.65, lxml 6.2 and the interface libraries). Cloud checks use the same versions once the app updates.
+
 ## 1.9.10 - 2026-12-08
 
 - "Share with my phone" is gone from Settings (the phone app is withdrawn from public for now; Cloud checks still write its summary file). The GitHub sign-in it kept on this PC is forgotten the next time settings are saved. Phone notifications (Settings, Phone, email and calendar) are unchanged.
