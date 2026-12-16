@@ -1,5 +1,9 @@
 # Phone app changelog
 
+## 1.0.14 - 2026-12-16
+
+- Update dependencies together (Electron, Playwright, lxml, UI libraries, actions); group Dependabot updates
+
 ## 1.0.13 - 2026-11-22
 
 - Phone: the token link uses a fresh name each time
