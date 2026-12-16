@@ -40,7 +40,7 @@ jobs:
             echo "SKIP=1" >> "$GITHUB_ENV"
           fi
 
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         if: env.SKIP != '1'
         with:
           fetch-depth: 0
@@ -60,7 +60,7 @@ jobs:
           done
           echo "::error::The phone CI on this commit did not finish in time."; exit 1
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         if: env.SKIP != '1'
         with:
           python-version: "3.12"

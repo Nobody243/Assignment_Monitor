@@ -495,7 +495,7 @@ jobs:
       - name: Install
         run: |
           python -m pip install --quiet --upgrade pip
-          pip install --quiet playwright==1.65.3 lxml==6.2.1 pywebpush==2.5.0
+          pip install --quiet playwright==1.66.0 lxml==6.2.1 pywebpush==2.5.0
           python -m playwright install --with-deps chromium
       - name: Check
         env:

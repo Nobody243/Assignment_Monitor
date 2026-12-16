@@ -17,7 +17,7 @@ jobs:
       run:
         working-directory: mobile
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: actions/setup-java@v6
         with:
           distribution: temurin
@@ -33,7 +33,7 @@ jobs:
       - run: flutter analyze
       - name: Tests with coverage (contract, layout at large text, contrast, screens, model)
         run: flutter test --coverage
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
       - name: Coverage floor
@@ -44,7 +44,7 @@ jobs:
         run: python tools/dart_osv_check.py
       - name: Build a debug-signed APK (a test build, not for the Play Store)
         run: flutter build apk --release
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: assignment-monitor-phone-apk
           path: mobile/build/app/outputs/flutter-apk/app-release.apk
@@ -59,7 +59,7 @@ jobs:
       run:
         working-directory: mobile
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: subosito/flutter-action@v2
         with:
           # pinned to the version the app is developed and tested with; a newer stable can add lints (it already deprecates

@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Playwright 1.66 and the latest fixes to the interface libraries. Cloud checks use the same version once the app updates.
+
 ## 1.9.11 - 2026-12-16
 
 - Updated the parts the app is built on (Electron 45.7, Playwright 1.65, lxml 6.2 and the interface libraries). Cloud checks use the same versions once the app updates.
