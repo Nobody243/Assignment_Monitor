@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.9.12 - 2026-12-16
 
 - Playwright 1.66 and the latest fixes to the interface libraries. Cloud checks use the same version once the app updates.
 
