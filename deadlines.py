@@ -63,6 +63,25 @@ def days_until(dt: Optional[datetime], now: Optional[datetime] = None) -> Option
     return (dt.date() - now.date()).days
 
 
+def first_sync_day(items) -> str:
+    """The day the app first read the portal: what was there then has no known posting date."""
+    return min((str(a.get("first_seen") or "")[:10] for a in items if a.get("first_seen")), default="")
+
+
+def added_of(item: dict, baseline: str) -> Tuple[Optional[datetime], bool]:
+    """(when the assignment appeared, whether that is known). The portal gives no posting date. After the first sync the
+    day the app first saw it is exact; before that, the first deadline the teacher set stands in for the order, never
+    later than the first sync itself."""
+    try:
+        seen = datetime.fromisoformat(str(item.get("first_seen") or ""))
+    except ValueError:
+        return None, False
+    if seen.date().isoformat() > baseline:
+        return seen, True
+    first_due = parse_deadline_datetime(item.get("original_due_date") or "") or deadline_of(item)
+    return (min(first_due, seen) if first_due else seen), False
+
+
 def is_open_pending(item: dict) -> bool:
     """Pending means not submitted and the portal has not marked the deadline as exceeded."""
     return not item.get("is_submitted") and "exceeded" not in (item.get("status") or "").lower()

@@ -20,6 +20,11 @@ export type Assignment = {
   open: boolean
   can_upload: boolean
   snoozed_until?: string | null
+  added_at?: string | null
+  added_known?: boolean
+  original_due_at?: string | null
+  first_sync?: string | null
+  uploaded_at?: string
   can_replace: boolean
   files?: Record<string, { href: string; label: string; filename: string }>
 }

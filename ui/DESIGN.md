@@ -122,3 +122,7 @@ account), **Appearance** (theme, palette, animations), **Notifications** (alerts
 Checked against the desktop app's Settings so nothing is missing: added the Animations switch, the downloads folder (it lives on the Lectures
 page in the desktop app), the About block with the disclaimer and update check, and a profile summary. "Switch account" is the Portal account
 form itself.
+
+## Assignments redesign (2026-12-18)
+
+Row = number, title, course, Added, Due, one status, one menu. Order is the point: the portal has no posting date, so Added is the day the app first saw it, and for anything older the first deadline (never after the first sync), shown as "before <day>". Inside a course the portal number is the order. To do sorts by deadline; every other tab by newest. Files, upload and delete live in the menu and the side panel, never as row icons.

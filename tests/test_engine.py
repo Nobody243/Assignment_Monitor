@@ -427,3 +427,15 @@ def test_snoozing_an_assignment_shows_in_the_state_and_can_be_ended(api, monkeyp
     assert {a["id"]: a for a in call("GET", "/api/state")[1]["assignments"]}[REC["id"]]["snoozed_until"] is None
     assert call("POST", url + "soon")[0] == 400
     assert call("POST", "/api/assignments/snooze?id=nope&minutes=5")[0] == 404
+
+
+def test_the_state_says_what_was_posted_first_and_when_an_upload_happened(api):
+    call, _w, _b = api
+    tracker.save_assignments({
+        "old": dict(REC, id="old", first_seen="2026-10-01T10:00:00", due_date="21 November 2026-11:55 pm"),
+        "new": dict(REC, id="new", first_seen="2026-10-09T10:00:00")})
+    tracker.note_upload("new", engine.datetime(2026, 10, 10, 9, 30))
+    rows = {a["id"]: a for a in call("GET", "/api/state")[1]["assignments"]}
+    assert rows["new"]["added_known"] and rows["new"]["added_at"] == "2026-10-09T10:00:00"
+    assert not rows["old"]["added_known"] and rows["old"]["added_at"] == "2026-10-01T10:00:00"   # never after the first sync
+    assert rows["new"]["uploaded_at"] == "2026-10-10T09:30:00" and rows["old"]["first_sync"] == "2026-10-01"

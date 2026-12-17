@@ -4,9 +4,11 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { dueParts } from '@/format'
+import { hasMarks } from '@/lib/assignments'
 import { cn } from '@/lib/utils'
 
 export function StatusBadge({ a }: { a: Assignment }) {
+  if (a.is_submitted && hasMarks(a)) return <Badge variant="outline" className="border-success/30 bg-success/10 text-success num gap-1"><CircleCheck className="size-3" />Marked {a.marks}</Badge>
   if (a.is_submitted) return <Badge variant="outline" className="border-success/30 bg-success/10 text-success gap-1"><CircleCheck className="size-3" />Submitted</Badge>
   if (a.urgency === 'missed') return <Badge variant="outline" className="border-destructive/30 bg-destructive/10 text-destructive">Overdue</Badge>
   if (a.urgency === 'today') return <Badge variant="outline" className="border-destructive/30 bg-destructive/10 text-destructive">{a.label}</Badge>

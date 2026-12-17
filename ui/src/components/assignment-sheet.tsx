@@ -1,15 +1,17 @@
 import { useEffect, useRef, useState } from 'react'
-import { CircleCheck, Download, FileText, Trash2, Upload } from 'lucide-react'
+import { CircleCheck, Download, FileText, MoreHorizontal, Trash2, Upload } from 'lucide-react'
 import { ALLOWED, checkFile, type Assignment, type FileKind } from '@/api'
 import { StatusBadge } from '@/components/assignments-table'
 import { Alert } from '@/components/inline-alert'
 import { Snooze } from '@/components/snooze'
 import { FILE_LABELS, fileKinds } from '@/pages/assignments-page'
 import { Button } from '@/components/ui/button'
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import { Progress } from '@/components/ui/progress'
 import { Separator } from '@/components/ui/separator'
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet'
 import { countdown, dueParts, sizeLabel } from '@/format'
+import { addedLabel } from '@/lib/assignments'
 import { imageToPdf } from '@/lib/image-pdf'
 import { cn } from '@/lib/utils'
 import type { Running } from '@/useEngine'
@@ -98,35 +100,9 @@ function Body({ a, now, demo, running, onUpload, onDelete, onSnooze, onDownload 
           <dt className="text-muted-foreground">Due</dt>
           <dd className="num text-right">{due.day}{due.time && ` · ${due.time}`}</dd>
           {a.open && (<><dt className="text-muted-foreground">Time left</dt><dd className="num text-right">{left.big}</dd></>)}
-          {a.is_extended && a.original_due_date && (<><dt className="text-muted-foreground">Extended from</dt><dd className="num text-right">{a.original_due_date}</dd></>)}
-          <dt className="text-muted-foreground">Your submission</dt>
-          <dd className="text-right">{a.is_submitted ? 'Uploaded' : 'Nothing yet'}</dd>
-          {a.marks && !/not marked/i.test(a.marks) && (<><dt className="text-muted-foreground">Marks</dt><dd className="num text-right">{a.marks}</dd></>)}
         </dl>
 
         <Separator />
-
-        {fileKinds(a).length > 0 && (
-          <section className="flex flex-col gap-2">
-            <div className="flex items-center justify-between">
-              <h4 className="text-sm font-medium">Files</h4>
-              {fileKinds(a).length > 1 && <Button variant="ghost" size="sm" disabled={!!running || demo} onClick={() => onDownload('all')}><Download />Download all</Button>}
-            </div>
-            <ul className="flex flex-col gap-1.5">
-              {fileKinds(a).map(k => (
-                <li key={k} className="flex items-center justify-between gap-3 rounded-lg border p-2.5 text-sm">
-                  <span className="flex min-w-0 items-center gap-2"><FileText className="text-muted-foreground size-4 shrink-0" /><span className="truncate">{FILE_LABELS[k]}</span></span>
-                  <Button variant="outline" size="sm" className="h-7" disabled={!!running || demo} onClick={() => onDownload(k)}><Download />Download</Button>
-                </li>
-              ))}
-            </ul>
-            <p className="text-muted-foreground text-xs">Saved in your Lectures folder, under the course and Assignments.</p>
-          </section>
-        )}
-
-        <Separator />
-
-        {a.open && !demo && (<><Snooze a={a} now={now} disabled={!!running} onSnooze={onSnooze} /><Separator /></>)}
 
         {mine && running ? (
           <div className="flex flex-col gap-3 rounded-lg border p-4" role="status" aria-live="polite">
@@ -182,10 +158,46 @@ function Body({ a, now, demo, running, onUpload, onDelete, onSnooze, onDownload 
           <Alert tone="info">{demo ? 'Sample data: connect the engine to upload.' : 'The portal is not accepting a submission for this assignment.'}</Alert>
         )}
 
+        <Separator />
+
+        {fileKinds(a).length > 0 && (
+          <section className="flex flex-col gap-2">
+            <div className="flex items-center justify-between">
+              <h4 className="text-sm font-medium">Files</h4>
+              {fileKinds(a).length > 1 && <Button variant="ghost" size="sm" disabled={!!running || demo} onClick={() => onDownload('all')}><Download />Download all</Button>}
+            </div>
+            <ul className="flex flex-col gap-1.5">
+              {fileKinds(a).map(k => (
+                <li key={k} className="flex items-center justify-between gap-3 rounded-lg border p-2.5 text-sm">
+                  <span className="flex min-w-0 items-center gap-2"><FileText className="text-muted-foreground size-4 shrink-0" /><span className="truncate">{FILE_LABELS[k]}</span></span>
+                  <Button variant="outline" size="sm" className="h-7" disabled={!!running || demo} onClick={() => onDownload(k)}><Download />Download</Button>
+                </li>
+              ))}
+            </ul>
+            <p className="text-muted-foreground text-xs">Saved in your Lectures folder, under the course and Assignments.</p>
+          </section>
+        )}
+
+        <section className="flex flex-col gap-2">
+          <h4 className="text-sm font-medium">History</h4>
+          <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 text-sm">
+            <dt className="text-muted-foreground">Added</dt><dd className="num text-right">{addedLabel(a)}</dd>
+            {a.is_extended && a.original_due_date && (<><dt className="text-muted-foreground">First deadline</dt><dd className="num text-right">{a.original_due_date}</dd>
+              <dt className="text-muted-foreground">Extended to</dt><dd className="num text-right">{due.day}</dd></>)}
+            <dt className="text-muted-foreground">Your submission</dt>
+            <dd className="num text-right">{!a.is_submitted ? 'Nothing yet' : a.uploaded_at ? new Date(a.uploaded_at).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', hour12: true }) : 'Uploaded'}</dd>
+          </dl>
+        </section>
+
+        {a.open && !demo && <Snooze a={a} now={now} disabled={!!running} onSnooze={onSnooze} />}
+
         {replace && !mine && !demo && (
-          <Button variant="ghost" size="sm" className="text-destructive hover:text-destructive self-start" disabled={otherBusy} onClick={onDelete}>
-            <Trash2 />Delete submission
-          </Button>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild><Button variant="ghost" size="sm" className="text-muted-foreground self-start"><MoreHorizontal />More</Button></DropdownMenuTrigger>
+            <DropdownMenuContent align="start">
+              <DropdownMenuItem variant="destructive" disabled={otherBusy} onSelect={onDelete}><Trash2 />Delete submission</DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
         )}
       </div>
     </>

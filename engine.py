@@ -42,7 +42,7 @@ import reminders
 import tracker
 from campus import attendance_margin
 from config import APP_NAME, APP_VERSION, DATA_DIR, LOG_PATH, lectures_dir, load_env, load_meta
-from deadlines import classify, deadline_of, is_open_pending
+from deadlines import added_of, classify, deadline_of, first_sync_day, is_open_pending, parse_deadline_datetime
 from jobs import collectors_for, process_sync
 
 log = logging.getLogger("bahria.engine")          # under "bahria" so it lands in the app log the Activity page reads
@@ -57,7 +57,7 @@ DEV_ORIGINS = ("http://localhost:5173", "http://127.0.0.1:5173")
 
 
 # ---------------------------------------------------------------------------- state
-def assignment_view(a: dict, now: datetime) -> dict:
+def assignment_view(a: dict, now: datetime, baseline: str = "") -> dict:
     """One assignment as the interface needs it: the stored record plus its urgency and what the portal lets you do."""
     info = classify(a, now)
     due = deadline_of(a)
@@ -68,6 +68,12 @@ def assignment_view(a: dict, now: datetime) -> dict:
                 "can_upload": can_add, "can_replace": can_replace})
     until = reminders.snoozed_until(a.get("id"), now)
     out["snoozed_until"] = until.isoformat(timespec="seconds") if until else None
+    added, known = added_of(a, baseline)
+    out["added_at"] = added.isoformat(timespec="seconds") if added else None
+    out["added_known"] = known
+    original = parse_deadline_datetime(a.get("original_due_date") or "")
+    out["original_due_at"] = original.isoformat() if original else None
+    out["first_sync"] = baseline or None
     return out
 
 
@@ -100,10 +106,11 @@ def build_state() -> dict:
     now = datetime.now()
     data = tracker.load_stored_assignments()
     minimum = int(load_env().get("ATTENDANCE_MIN", 75))
+    baseline = first_sync_day(data.values())
     return {
         "app": APP_NAME, "version": APP_VERSION, "now": now.isoformat(),
         "meta": load_meta(),
-        "assignments": [assignment_view(a, now) for a in data.values()],
+        "assignments": [assignment_view(a, now, baseline) for a in data.values()],
         "attendance": attendance_view(minimum),
         "exams": [e for e in tracker.load_exams() if e.get("date")],
         "exams_all": tracker.load_exams(),
@@ -213,7 +220,10 @@ def private_upload_path(raw_name: str) -> str:
 def job_upload(a: dict, path: str, replace: bool):
     def fn(progress):
         try:
-            return _portal_result(scraper.submit_assignment(a, path, replace=replace, progress=progress), a["id"])
+            result = _portal_result(scraper.submit_assignment(a, path, replace=replace, progress=progress), a["id"])
+            if result.get("ok"):
+                tracker.note_upload(a["id"], datetime.now())
+            return result
         finally:
             try:
                 os.unlink(path)
