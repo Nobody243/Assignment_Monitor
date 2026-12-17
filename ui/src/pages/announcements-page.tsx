@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { Search } from 'lucide-react'
 import type { Announcement } from '@/api'
-import { PageHeader, Stat } from '@/components/page-header'
+import { PageHeader } from '@/components/page-header'
 import { Badge } from '@/components/ui/badge'
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from '@/components/ui/empty'
 import { Input } from '@/components/ui/input'
@@ -21,12 +21,7 @@ export function AnnouncementsPage({ items, colors, now }: { items: Announcement[
   const recent = items.filter(a => { const d = when(a); return d && now - d.getTime() < 7 * 864e5 }).length
   return (
     <div className="flex flex-col gap-5">
-      <PageHeader title="Announcements" description="What your teachers posted on the LMS, newest first." />
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-3">
-        <Stat label="Announcements" value={items.length} sub={`from ${courses.length} course${courses.length === 1 ? '' : 's'}`} />
-        <Stat label="Last 7 days" value={recent} sub={recent ? 'recent' : 'nothing new'} tone={recent ? 'success' : undefined} />
-        <Stat label="Latest" value={items.length ? (when(list[0] ?? items[0])?.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) ?? '–') : '–'} sub="date posted" />
-      </div>
+      <PageHeader title="Announcements" description={`What your teachers posted on the LMS, newest first. ${items.length} from ${courses.length} course${courses.length === 1 ? '' : 's'}${recent ? `, ${recent} in the last 7 days` : ''}.`} />
       <div className="flex flex-wrap items-center gap-2">
         <div className="relative">
           <Search className="text-muted-foreground absolute top-1/2 left-2.5 size-4 -translate-y-1/2" />

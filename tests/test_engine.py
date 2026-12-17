@@ -439,3 +439,31 @@ def test_the_state_says_what_was_posted_first_and_when_an_upload_happened(api):
     assert rows["new"]["added_known"] and rows["new"]["added_at"] == "2026-10-09T10:00:00"
     assert not rows["old"]["added_known"] and rows["old"]["added_at"] == "2026-10-01T10:00:00"   # never after the first sync
     assert rows["new"]["uploaded_at"] == "2026-10-10T09:30:00" and rows["old"]["first_sync"] == "2026-10-01"
+
+
+def test_done_dnd_saved_copy_and_health(api, monkeypatch, tmp_path):
+    call, _w, _b = api
+    monkeypatch.setattr(tracker, "REMINDERS_PATH", tmp_path / "rem.json")
+    monkeypatch.setattr(engine, "lectures_dir", lambda *a, **k: tmp_path / "Lectures")
+    rows = lambda: {a["id"]: a for a in call("GET", "/api/state")[1]["assignments"]}
+    assert call("POST", "/api/assignments/done?id=SQA%233%23Test")[1]["reminders_off"] is True
+    assert rows()[REC["id"]]["reminders_off"] is True
+    assert call("POST", "/api/assignments/done?id=SQA%233%23Test&on=0")[1]["reminders_off"] is False
+    assert call("GET", "/api/state")[1]["dnd_until"] is None
+    assert call("POST", "/api/dnd?minutes=60")[1]["dnd_until"] and call("GET", "/api/state")[1]["dnd_until"]
+    assert call("POST", "/api/dnd?minutes=0")[1]["dnd_until"] is None
+    f = tmp_path / "answer.pdf"
+    f.write_bytes(b"%PDF-1.4 hello")
+    folder = engine.keep_copy(dict(REC), str(f), engine.datetime(2026, 12, 18, 9, 5))
+    assert folder.endswith("My submissions") and (tmp_path / "Lectures").exists()
+    assert [p.name for p in __import__("pathlib").Path(folder).iterdir()] == ["2026-12-18 09-05 answer.pdf"]
+    assert call("POST", "/api/assignments/open-copy?id=SQA%233%23Test")[0] == 404          # nothing recorded yet
+    st, health, _h = call("GET", "/api/health")
+    assert st == 200 and health["overall"] in ("ok", "warn", "bad") and any(c["id"] == "login" for c in health["checks"])
+
+
+def test_health_reads_task_scheduler_output():
+    import health
+    text = "TaskName: X\nNext Run Time: 12/18/2026 7:00:00 PM\nStatus: Ready\nLast Run Time: 12/17/2026 7:00:01 PM\nLast Result: 0\n"
+    got = health.parse_task(text)
+    assert got["status"] == "Ready" and got["last_result"] == "0" and got["next_run"].startswith("12/18/2026")

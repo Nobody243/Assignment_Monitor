@@ -79,6 +79,10 @@ def _notify(title: str, body: str, voice: str = "", channels: bool = True, actio
     """Desktop notification (with optional buttons), optional voice line and, unless `channels` is False, the phone and the
     mailbox. With the daily digest on, phone and email alerts that are not `urgent` wait for the morning digest."""
     env = load_env()
+    import reminders
+    if reminders.dnd_until():
+        log.info("Silenced (do not disturb): %s", title)
+        return
     log.info("Alert: %s - %s", title, body.replace("\n", " | "))
     night = is_night() and not urgent
     if env.get("ENABLE_WINDOWS_TOAST", True):

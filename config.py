@@ -116,6 +116,7 @@ DEFAULTS = {
     "INSTITUTE_ID": "1",
     "NOTIFY_DAYS_AHEAD": 3,
     "ENABLE_VOICE": True,
+    "REMIND_EVERY_HOURS": 1,
     "ENABLE_WINDOWS_TOAST": True,
     "HEADLESS": True,
     "THEME": "dark",
@@ -193,7 +194,7 @@ def env_overrides() -> dict:
             out[key] = val
     return out
 _TEXT_KEYS = ("EMAIL_TO", "EMAIL_USER", "EMAIL_HOST", "CLOUD_REPO", "CLOUD_LOGIN", "CLOUD_VERSION", "CLOUD_HASH")
-_INT_KEYS = {"NOTIFY_DAYS_AHEAD": (0, 60), "VOICE_VOLUME": (0, 100), "VOICE_RATE": (-5, 5),
+_INT_KEYS = {"NOTIFY_DAYS_AHEAD": (0, 60), "REMIND_EVERY_HOURS": (1, 12), "VOICE_VOLUME": (0, 100), "VOICE_RATE": (-5, 5),
              "ATTENDANCE_MIN": (50, 100), "EXAM_REMIND_DAYS": (0, 14), "EMAIL_PORT": (1, 65535)}
 
 
@@ -347,6 +348,7 @@ def _plain_lines(config: dict) -> list:
     lines.append(f"ENROLLMENT={_setting(config, 'ENROLLMENT')}")
     lines.append(f"INSTITUTE_ID={_setting(config, 'INSTITUTE_ID')}")
     lines.append(f"NOTIFY_DAYS_AHEAD={int(_setting(config, 'NOTIFY_DAYS_AHEAD'))}")
+    lines.append(f"REMIND_EVERY_HOURS={int(_setting(config, 'REMIND_EVERY_HOURS'))}")
     lines.append(f"THEME={_setting(config, 'THEME')}")
     lines.append(f"VOICE_NAME={_setting(config, 'VOICE_NAME')}")
     lines.append(f"VOICE_VOLUME={int(_setting(config, 'VOICE_VOLUME'))}")

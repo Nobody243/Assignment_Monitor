@@ -33,6 +33,12 @@ export function AlertsSection({ view, save, demo }: { view: SettingsView; save: 
           <SelectContent>{(DAYS.includes(al.notify_days_ahead) ? DAYS : [...DAYS, al.notify_days_ahead].sort((a, b) => a - b)).map(d => <SelectItem key={d} value={String(d)}>{d === 0 ? 'Same day only' : d === 1 ? '1 day ahead' : `${d} days ahead`}</SelectItem>)}</SelectContent>
         </Select>
       </Row>
+      <Row label="Repeat the day-of reminder" hint="While something is due today, the pop-up and voice repeat this often">
+        <Select value={String(al.remind_every_hours ?? 1)} onValueChange={v => void save({ remind_every_hours: Number(v) })}>
+          <SelectTrigger size="sm" className="w-44" aria-label="Repeat the day-of reminder"><SelectValue /></SelectTrigger>
+          <SelectContent>{[[1, 'Every hour'], [2, 'Every 2 hours'], [3, 'Every 3 hours'], [6, 'Every 6 hours'], [12, 'Twice a day']].map(([h, l]) => <SelectItem key={h} value={String(h)}>{l}</SelectItem>)}</SelectContent>
+        </Select>
+      </Row>
       <Row label="Remind me before a deadline" hint="One reminder at each time you pick, for work that is still unsubmitted (phone and email too). Runs with the hourly background check.">
         <div className="flex flex-wrap justify-end gap-1.5" role="group" aria-label="Reminder lead times">
           {LEADS.map(h => {

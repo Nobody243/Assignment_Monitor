@@ -74,6 +74,8 @@ def assignment_view(a: dict, now: datetime, baseline: str = "") -> dict:
     original = parse_deadline_datetime(a.get("original_due_date") or "")
     out["original_due_at"] = original.isoformat() if original else None
     out["first_sync"] = baseline or None
+    out["saved_copy"] = bool(a.get("saved_copy"))
+    out["reminders_off"] = reminders.is_acked(a)
     return out
 
 
@@ -109,6 +111,7 @@ def build_state() -> dict:
     baseline = first_sync_day(data.values())
     return {
         "app": APP_NAME, "version": APP_VERSION, "now": now.isoformat(),
+        "dnd_until": (lambda u: u.isoformat(timespec="seconds") if u else None)(reminders.dnd_until(now)),
         "meta": load_meta(),
         "assignments": [assignment_view(a, now, baseline) for a in data.values()],
         "attendance": attendance_view(minimum),
@@ -217,12 +220,28 @@ def private_upload_path(raw_name: str) -> str:
     return path
 
 
+def keep_copy(a: dict, path: str, now: datetime = None) -> str:
+    """A copy of what is being submitted, in the assignment's folder under 'My submissions', named with the time. It is
+    proof of what was handed in, and the only record if the portal's own copy is later lost. Returns the folder, or ''."""
+    import shutil
+    now = now or datetime.now()
+    try:
+        folder = scraper.assignment_folder(lectures_dir(), a) / "My submissions"
+        folder.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(path, folder / f"{now:%Y-%m-%d %H-%M} {os.path.basename(path)}")
+        return str(folder)
+    except OSError as e:
+        log.warning("Could not keep a copy of the upload: %s", e)
+        return ""
+
+
 def job_upload(a: dict, path: str, replace: bool):
     def fn(progress):
+        copy = keep_copy(a, path)
         try:
             result = _portal_result(scraper.submit_assignment(a, path, replace=replace, progress=progress), a["id"])
             if result.get("ok"):
-                tracker.note_upload(a["id"], datetime.now())
+                tracker.note_upload(a["id"], datetime.now(), copy)
             return result
         finally:
             try:
@@ -383,6 +402,9 @@ class Handler(BaseHTTPRequestHandler):
             except Exception:   # never hand the app a half-built file; the log has the detail
                 log.exception("Could not build summary.json")
                 return self._send(500, {"error": "Could not build the summary."})
+        if url.path == "/api/health":
+            import health
+            return self._send(200, health.build())
         if url.path == "/api/support":
             import support
             return self._send(200, {"text": support.build_report()})
@@ -444,6 +466,31 @@ class Handler(BaseHTTPRequestHandler):
             until = reminders.snooze_minutes(a["id"], minutes)
             log.info("Snoozed %s until %s", a.get("title"), until)
             return self._send(200, {"ok": True, "snoozed_until": until.isoformat(timespec="seconds")})
+        elif url.path == "/api/assignments/done":              # on=1 stops reminders for this deadline, on=0 brings them back
+            a = self._record(qs)
+            if not a:
+                return self._send(404, {"error": "no such assignment"})
+            if (qs.get("on") or ["1"])[0] == "0":
+                reminders.unacknowledge(a)
+            else:
+                reminders.acknowledge(a)
+            return self._send(200, {"ok": True, "reminders_off": reminders.is_acked(a)})
+        elif url.path == "/api/dnd":                           # minutes=0 ends it
+            try:
+                minutes = int((qs.get("minutes") or [""])[0])
+            except ValueError:
+                return self._send(400, {"error": "Say how many minutes."})
+            if minutes <= 0:
+                reminders.clear_dnd()
+                return self._send(200, {"ok": True, "dnd_until": None})
+            return self._send(200, {"ok": True, "dnd_until": reminders.set_dnd(minutes).isoformat(timespec="seconds")})
+        elif url.path == "/api/assignments/open-copy":
+            a = self._record(qs)
+            folder = (a or {}).get("saved_copy")
+            if not folder or not os.path.isdir(folder):
+                return self._send(404, {"error": "There is no saved copy for this assignment."})
+            os.startfile(folder)                                # noqa: S606 - the folder the app itself made
+            return self._send(200, {"ok": True})
         elif url.path == "/api/assignments/delete":
             a = self._record(qs)
             if not a:

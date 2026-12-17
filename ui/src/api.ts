@@ -20,6 +20,8 @@ export type Assignment = {
   open: boolean
   can_upload: boolean
   snoozed_until?: string | null
+  reminders_off?: boolean
+  saved_copy?: boolean
   added_at?: string | null
   added_known?: boolean
   original_due_at?: string | null
@@ -52,7 +54,7 @@ export type ResultCourse = { code: string; title: string; credits: number; grade
 export type ResultSemester = { name: string; courses: ResultCourse[]; gpa: number | null; cgpa: number | null; complete: boolean }
 export type Results = { student?: Record<string, string>; semesters: ResultSemester[] } | null
 export type State = {
-  version: string; now: string; meta: Meta; assignments: Assignment[]
+  version: string; now: string; dnd_until?: string | null; meta: Meta; assignments: Assignment[]
   attendance: Attendance; exams: Exam[]; exams_all: Exam[]; announcements: Announcement[]; lectures: Lecture[]; results: Results
   timetable: { semester?: string; sessions?: TimetableSession[] }; standing: Standing | null; paths: { lectures: string; data: string }
 }
@@ -100,6 +102,12 @@ export function checkFile(f: File): string {
 export const snoozeAssignment = (id: string, minutes: number) =>
   post<{ ok: boolean; snoozed_until: string | null }>(`/api/assignments/snooze?id=${encodeURIComponent(id)}&minutes=${minutes}`)
 
+export const setDnd = (minutes: number) => post<{ ok: boolean; dnd_until: string | null }>(`/api/dnd?minutes=${minutes}`)
+export const setDone = (id: string, on: boolean) => post<{ ok: boolean; reminders_off: boolean }>(`/api/assignments/done?id=${encodeURIComponent(id)}&on=${on ? 1 : 0}`)
+export const openSavedCopy = (id: string) => post<{ ok: boolean }>(`/api/assignments/open-copy?id=${encodeURIComponent(id)}`)
+export type HealthCheck = { id: string; label: string; status: 'ok' | 'warn' | 'bad' | 'off'; detail: string }
+export const getHealth = () => call<{ overall: 'ok' | 'warn' | 'bad'; checks: HealthCheck[]; at: string }>('/api/health')
+
 export type FileKind = 'brief' | 'submission' | 'returned' | 'solution' | 'all'
 export const downloadAssignmentFiles = (id: string, kind: FileKind = 'all') =>
   call<{ job: string }>(`/api/assignments/download?id=${encodeURIComponent(id)}&kind=${kind}`, { method: 'POST' })
@@ -116,7 +124,7 @@ export type SettingsView = {
   setup_done?: boolean
   about: { version: string; tagline: string; installed: boolean; repo: string; site: string; author: string; license: string }
   campuses: { id: string; name: string }[]
-  alerts: { voice: boolean; toast: boolean; notify_days_ahead: number; voice_name: string; voice_volume: number; voice_rate: number; weekly_summary: boolean; digest_enabled: boolean }
+  alerts: { voice: boolean; toast: boolean; notify_days_ahead: number; remind_every_hours?: number; voice_name: string; voice_volume: number; voice_rate: number; weekly_summary: boolean; digest_enabled: boolean }
   tracking: {
     track_attendance: boolean; track_exams: boolean; track_announcements: boolean; track_lectures: boolean; track_timetable: boolean; track_results: boolean
     attendance_min: number; exam_remind_days: number; remind_leads: number[]

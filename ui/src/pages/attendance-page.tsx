@@ -68,10 +68,13 @@ function CourseCard({ c, minimum }: { c: AttendanceCourse; minimum: number }) {
             <span className={cn('num text-xs', allow.left === 0 ? 'text-destructive' : 'text-muted-foreground')}>{hours(allow.used)} used · {hours(allow.left)} left</span>
           </div>
           <div className="bg-muted mt-2 h-1.5 overflow-hidden rounded-full"><div className={cn('h-full rounded-full', allow.left === 0 ? 'bg-destructive' : allow.left <= allow.classLen ? 'bg-warning' : 'bg-success')} style={{ width: `${Math.min(100, (allow.used / allow.max) * 100)}%` }} /></div>
-          <p className="text-muted-foreground mt-2 text-xs">
+          <details className="group mt-2 text-xs">
+            <summary className="text-muted-foreground hover:text-foreground w-fit cursor-pointer select-none">How is this worked out?</summary>
+            <p className="text-muted-foreground mt-1.5">
             Based on {c.credit_hours} credit hour{Number(c.credit_hours) === 1 ? '' : 's'}: {hours(allow.planned)} planned over the semester, so about {allow.classes} classes of {hours(allow.classLen)}.
             {' '}If the teacher ends up holding fewer classes than planned, the limit is {100 - minimum}% of the hours actually held (for example {hours(42 * (100 - minimum) / 100)} out of 42 h).
-          </p>
+            </p>
+          </details>
         </div>
       )}
 

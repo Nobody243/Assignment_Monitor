@@ -75,6 +75,44 @@ def acknowledge(item: dict) -> None:
     _put(store)
 
 
+def is_acked(item: dict) -> bool:
+    return f"{ACK}{item.get('id')}:{_due_stamp(item)}" in _store()
+
+
+def unacknowledge(item: dict) -> None:
+    """Reminders again for this deadline."""
+    store = _store()
+    if store.pop(f"{ACK}{item.get('id')}:{_due_stamp(item)}", None) is not None:
+        _put(store)
+
+
+DND = "dnd"
+
+
+def set_dnd(minutes: int, now: datetime = None) -> datetime:
+    """No alerts from this PC for a while (up to a week)."""
+    now = now or datetime.now()
+    until = now + timedelta(minutes=max(5, min(int(minutes), MAX_SNOOZE)))
+    store = _store()
+    store[DND] = until.isoformat(timespec="seconds")
+    _put(store)
+    return until
+
+
+def clear_dnd() -> None:
+    store = _store()
+    if store.pop(DND, None) is not None:
+        _put(store)
+
+
+def dnd_until(now: datetime = None):
+    try:
+        until = datetime.fromisoformat(_store().get(DND) or "")
+    except ValueError:
+        return None
+    return until if until > (now or datetime.now()) else None
+
+
 def is_muted(item: dict, now: datetime = None) -> bool:
     now = now or datetime.now()
     store = _store()

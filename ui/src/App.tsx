@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { CircleHelp, RefreshCw, Search } from 'lucide-react'
-import { patchSettings, deleteSubmission, snoozeAssignment, downloadAssignmentFiles, downloadLectures, getSettings, getUpdate, installUpdate, openFolder, startSync, uploadFile, type Assignment, type FileKind } from '@/api'
+import { patchSettings, deleteSubmission, openSavedCopy, setDnd, setDone, snoozeAssignment, downloadAssignmentFiles, downloadLectures, getSettings, getUpdate, installUpdate, openFolder, startSync, uploadFile, type Assignment, type FileKind } from '@/api'
 import { AppSidebar, NAV_ORDER } from '@/components/app-sidebar'
+import { WhatsNew } from '@/components/whats-new'
+import { DoNotDisturb } from '@/components/do-not-disturb'
 import { AssignmentSheet } from '@/components/assignment-sheet'
 import { CommandMenu } from '@/components/command-menu'
 import { ConfirmDialog, EngineOffline, HelpDialog, NotFoundPage, PageSkeleton, RunningPill, TopProgress } from '@/components/feedback'
@@ -180,6 +182,22 @@ export default function App() {
     } catch (e) { toast.error(e instanceof Error ? e.message : 'Could not snooze it') }
   }
 
+  const doDnd = async (minutes: number) => {
+    try {
+      const r = await setDnd(minutes)
+      await refresh(true)
+      toast.success(r.dnd_until ? 'Do not disturb is on' : 'Alerts are back on', { description: r.dnd_until ? `No alerts from this PC until ${new Date(r.dnd_until).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}.` : undefined })
+    } catch (e) { toast.error(e instanceof Error ? e.message : 'Could not change it') }
+  }
+
+  const doDone = async (item: Assignment, on: boolean) => {
+    try {
+      await setDone(item.id, on)
+      await refresh(true)
+      toast.success(on ? `${item.title}: no more reminders` : `${item.title}: reminders are back on`)
+    } catch (e) { toast.error(e instanceof Error ? e.message : 'Could not change it') }
+  }
+
   const doUpload = async ({ a, file, replace }: PendingUpload) => {
     const r = await run('upload', () => uploadFile(a.id, file, replace), a.id)
     if (r.ok) toast.success(`${a.title}: ${replace ? 'submission replaced' : 'uploaded'}`, { description: r.message })
@@ -276,6 +294,7 @@ export default function App() {
             </Breadcrumb>
             <div className="ml-auto flex items-center gap-2">
               <span className="text-muted-foreground mr-1 text-xs max-md:hidden">{eng.stale ? 'Offline · showing the last data' : meta?.last_sync ? `Checked ${ago(meta.last_sync, now)}` : 'Not checked yet'}</span>
+              <DoNotDisturb until={state?.dnd_until ?? null} now={now} onSet={m => void doDnd(m)} />
               <Tooltip><TooltipTrigger asChild><Button variant="ghost" size="icon" className="size-8" aria-label="Shortcuts and what each action does" onClick={() => setHelpOpen(true)}><CircleHelp /></Button></TooltipTrigger><TooltipContent>Shortcuts and actions <Kbd>?</Kbd></TooltipContent></Tooltip>
               <Button variant="outline" size="sm" onClick={() => setCmdOpen(true)} className="text-muted-foreground max-sm:px-2" aria-label="Search and commands">
                 <Search /><span className="max-sm:hidden">Search</span><Kbd className="max-sm:hidden">Ctrl K</Kbd>
@@ -294,8 +313,10 @@ export default function App() {
           </div>
         </SidebarInset>
 
+        <WhatsNew version={state?.version} />
+
         <AssignmentSheet a={sel} now={now} demo={demo} running={running} onClose={() => setSelId(null)}
-          onUpload={(file, replace) => sel && setPendingUpload({ a: sel, file, replace })} onDelete={() => sel && setPendingDelete(sel)} onSnooze={m => sel && void doSnooze(sel, m)} onDownload={kind => sel && void doDownload([sel], kind)} />
+          onUpload={(file, replace) => sel && setPendingUpload({ a: sel, file, replace })} onDelete={() => sel && setPendingDelete(sel)} onSnooze={m => sel && void doSnooze(sel, m)} onDone={on => sel && void doDone(sel, on)} onOpenCopy={() => sel && void openSavedCopy(sel.id).catch(e => toast.error(e instanceof Error ? e.message : 'Could not open the folder'))} onDownload={kind => sel && void doDownload([sel], kind)} />
 
         <ConfirmDialog open={!!newVersion} onOpenChange={o => { if (!o) setNewVersion(null) }} title={`Install version ${newVersion ?? ''}?`}
           description="The app downloads the update, checks it against the checksum published with the release, then closes and reopens by itself. Your data and settings are kept."

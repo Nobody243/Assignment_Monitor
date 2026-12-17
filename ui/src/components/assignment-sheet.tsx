@@ -35,20 +35,22 @@ type Props = {
   onUpload: (file: File, replace: boolean) => void
   onDelete: () => void
   onSnooze: (minutes: number) => void
+  onDone: (on: boolean) => void
+  onOpenCopy: () => void
   onDownload: (kind: FileKind) => void
 }
 
-export function AssignmentSheet({ a, now, demo, running, onClose, onUpload, onDelete, onSnooze, onDownload }: Props) {
+export function AssignmentSheet({ a, now, demo, running, onClose, onUpload, onDelete, onSnooze, onDone, onOpenCopy, onDownload }: Props) {
   return (
     <Sheet open={!!a} onOpenChange={o => { if (!o && !(running && running.assignmentId === a?.id)) onClose() }}>
       <SheetContent className="flex w-full flex-col gap-0 overflow-y-auto sm:max-w-md">
-        {a && <Body key={a.id} a={a} now={now} demo={demo} running={running} onUpload={onUpload} onDelete={onDelete} onSnooze={onSnooze} onDownload={onDownload} />}
+        {a && <Body key={a.id} a={a} now={now} demo={demo} running={running} onUpload={onUpload} onDelete={onDelete} onSnooze={onSnooze} onDone={onDone} onOpenCopy={onOpenCopy} onDownload={onDownload} />}
       </SheetContent>
     </Sheet>
   )
 }
 
-function Body({ a, now, demo, running, onUpload, onDelete, onSnooze, onDownload }: Omit<Props, 'onClose' | 'a'> & { a: Assignment }) {
+function Body({ a, now, demo, running, onUpload, onDelete, onSnooze, onDone, onOpenCopy, onDownload }: Omit<Props, 'onClose' | 'a'> & { a: Assignment }) {
   const [file, setFile] = useState<File | null>(null)
   const [error, setError] = useState('')
   const [over, setOver] = useState(false)
@@ -186,10 +188,11 @@ function Body({ a, now, demo, running, onUpload, onDelete, onSnooze, onDownload 
               <dt className="text-muted-foreground">Extended to</dt><dd className="num text-right">{due.day}</dd></>)}
             <dt className="text-muted-foreground">Your submission</dt>
             <dd className="num text-right">{!a.is_submitted ? 'Nothing yet' : a.uploaded_at ? new Date(a.uploaded_at).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', hour12: true }) : 'Uploaded'}</dd>
+            {a.saved_copy && (<><dt className="text-muted-foreground">Copy on this PC</dt><dd className="text-right"><Button variant="link" size="sm" className="h-auto p-0" onClick={onOpenCopy}>Open folder</Button></dd></>)}
           </dl>
         </section>
 
-        {a.open && !demo && <Snooze a={a} now={now} disabled={!!running} onSnooze={onSnooze} />}
+        {a.open && !demo && <Snooze a={a} now={now} disabled={!!running} onSnooze={onSnooze} onDone={onDone} />}
 
         {replace && !mine && !demo && (
           <DropdownMenu>

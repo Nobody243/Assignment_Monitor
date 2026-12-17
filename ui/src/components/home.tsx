@@ -324,12 +324,13 @@ function Week({ state, now, colors, onOpen }: { state: State; now: number; color
                   <div className="mt-0.5 line-clamp-2 leading-snug font-medium">{s.course}</div>
                 </div>
               ))}
-              {due.map(a => (
+              {due.slice(0, 3).map(a => (
                 <button key={a.id} type="button" onClick={() => onOpen(a.id)} className="bg-primary/25 hover:bg-primary/40 rounded-xl p-2 text-left text-xs transition-colors">
                   <div className="flex items-center gap-1 font-medium"><Flag className="size-3 shrink-0" /><span className="num">{dueParts(a.due_at).time}</span></div>
                   <div className="mt-0.5 line-clamp-2 leading-snug">{a.title}</div>
                 </button>
               ))}
+              {due.length > 3 && <button type="button" onClick={() => onOpen(due[3].id)} className="text-muted-foreground hover:text-foreground rounded-lg px-2 py-1 text-left text-xs">+{due.length - 3} more due</button>}
               {empty && <div className="text-muted-foreground border-t border-dashed pt-2 text-xs">Free</div>}
             </div>
           )

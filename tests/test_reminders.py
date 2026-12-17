@@ -190,3 +190,45 @@ def test_a_snoozed_assignment_is_left_out_of_the_after_check_popup(store, monkey
     reminders.snooze_minutes(loud["id"], 120)
     notifier.alert_assignments([quiet, loud], [])
     assert len(sent) == 1                                                            # everything snoozed: no pop-up
+
+
+def test_done_and_do_not_disturb(store, monkeypatch):
+    import notifier
+    now = datetime.now()
+    item = _item(now, 6, "d")
+    assert not reminders.is_acked(item)
+    reminders.acknowledge(item)
+    assert reminders.is_acked(item) and reminders.is_muted(item, now)
+    reminders.unacknowledge(item)
+    assert not reminders.is_muted(item, now)
+    until = reminders.set_dnd(60, now)
+    assert reminders.dnd_until(now) == until.replace(microsecond=0) and reminders.dnd_until(now + timedelta(hours=2)) is None
+    shown = []
+    monkeypatch.setattr(notifier, "send_toast", lambda *a, **k: shown.append(a))
+    monkeypatch.setattr(notifier, "speak_voice", lambda *a, **k: shown.append(a))
+    notifier._notify("t", "b", "spoken")
+    assert shown == []                                                       # nothing shown or spoken
+    reminders.clear_dnd()
+    assert reminders.dnd_until() is None
+
+
+def test_the_hourly_job_does_nothing_in_do_not_disturb_and_can_be_spaced_out(store, monkeypatch):
+    import jobs
+    calls = []
+    monkeypatch.setattr(jobs, "send_toast", lambda *a, **k: calls.append("toast"))
+    monkeypatch.setattr(jobs, "speak_voice", lambda *a, **k: calls.append("voice"))
+    monkeypatch.setattr(jobs, "run_lead_reminders", lambda env: calls.append("lead"))
+    monkeypatch.setattr(jobs, "run_snooze_wakeups", lambda env: 0)
+    monkeypatch.setattr(jobs, "run_weekly_summary", lambda env: 0)
+    monkeypatch.setattr(jobs, "run_digest", lambda env: 0)
+    monkeypatch.setattr(jobs, "_exam_day_reminders", lambda: None)
+    monkeypatch.setattr(jobs, "load_stored_assignments", lambda: {"a": _item(datetime.now(), 1, "a")})
+    monkeypatch.setattr(jobs, "find_due_today_pending", lambda a: list(a.values()))
+    reminders.set_dnd(30)
+    jobs.run_reminder()
+    assert calls == []
+    reminders.clear_dnd()
+    monkeypatch.setattr(jobs, "load_env", lambda: {"REMIND_EVERY_HOURS": 12, "ENABLE_WINDOWS_TOAST": True, "ENABLE_VOICE": True})
+    monkeypatch.setattr(jobs, "datetime", type("D", (), {"now": staticmethod(lambda: datetime(2026, 12, 18, 13, 5))}))
+    jobs.run_reminder()
+    assert "toast" not in calls and "voice" not in calls                     # 13:00 is not a multiple of 12

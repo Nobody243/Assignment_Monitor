@@ -1,5 +1,5 @@
 import { useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
-import { Bell, Cloud, HardDrive, History, Info, ListChecks, Palette, User } from 'lucide-react'
+import { Bell, Cloud, HardDrive, HeartPulse, History, Info, ListChecks, Palette, User } from 'lucide-react'
 import { setAutomation, type State } from '@/api'
 import { ConfirmDialog } from '@/components/feedback'
 import { Alert } from '@/components/inline-alert'
@@ -16,13 +16,14 @@ import { AboutSection } from './settings/about'
 import { AccountSection } from './settings/account'
 import { AppearanceSection } from './settings/appearance'
 import { AlertsSection, BackgroundSection, TrackingSection } from './settings/basics'
+import { HealthSection } from './settings/health'
 import { ChannelsSection } from './settings/channels'
 import { CloudSection, DataSection } from './settings/cloud-data'
 import { useSettings } from './settings/parts'
 import { ProfileCard } from './settings/profile'
 
 const ICONS: Record<SettingsTab, typeof User> = {
-  profile: User, appearance: Palette, notifications: Bell, tracking: ListChecks, background: Cloud, data: HardDrive, activity: History, about: Info,
+  profile: User, appearance: Palette, notifications: Bell, tracking: ListChecks, background: Cloud, data: HardDrive, health: HeartPulse, activity: History, about: Info,
 }
 const BLURB: Record<SettingsTab, string> = {
   profile: 'Who the app signs in as, and the portal account behind it.',
@@ -31,6 +32,7 @@ const BLURB: Record<SettingsTab, string> = {
   tracking: 'What each check reads from the portal.',
   background: 'Automatic checks, the tray, and checks that run in the cloud while your PC is off.',
   data: 'Where files are saved and what the app keeps on this PC.',
+  health: 'Is everything in place for the app to look after you? Scheduled checks, sign-in, portal and recent problems.',
   activity: 'A record of every action and how it ended.',
   about: 'Version, updates, licence and links.',
 }
@@ -82,6 +84,7 @@ export function SettingsPage(p: Props) {
     background: view ? two(<><BackgroundSection view={view} save={save} run={p.run} busy={busy} demo={p.demo} reload={load} />
       <CloudSection view={view} run={p.run} running={p.running} busy={busy} demo={p.demo} reload={load} /></>) : loading ? wait : null,
     data: <DataSection view={view} save={save} paths={p.state.paths} demo={p.demo} onOpenFolder={p.onOpenFolder} onCleared={p.onDataCleared} />,
+    health: <HealthSection demo={p.demo} />,
     activity: <ActivityPanel now={p.now} demo={p.demo} />,
     about: <AboutSection view={view} version={p.state.version} demo={p.demo} run={p.run} busy={busy} />,
   }

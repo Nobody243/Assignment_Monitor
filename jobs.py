@@ -305,6 +305,10 @@ def run_reminder(test: bool = False) -> int:
     """Hourly job: voice + toast while an unsubmitted assignment is due today, plus a once-a-day
     morning reminder on exam days."""
     env = load_env()
+    import reminders
+    if not test and reminders.dnd_until():
+        log.info("Hourly check skipped: do not disturb is on.")
+        return 0
     if test:
         log.info("Hourly reminder TEST run.")
         due_items = [{"title": "Sample Assignment", "course": "Sample Course",
@@ -333,6 +337,10 @@ def run_reminder(test: bool = False) -> int:
         title = f"{APP_NAME}: {count} assignments due today!"
         body = "\n".join(f"- {i['title']} ({i['course']})" for i in due_items[:3])
 
+    every = max(1, min(int(env.get("REMIND_EVERY_HOURS", 1) or 1), 12))
+    if not test and every > 1 and datetime.now().hour % every:
+        log.info("Hourly reminder held back: reminders every %d hours.", every)
+        return 0
     log.info("Hourly reminder fired for %d assignment(s): %s", count, ", ".join(i["title"] for i in due_items))
     if env.get("ENABLE_WINDOWS_TOAST", True):
         send_toast(title, body)

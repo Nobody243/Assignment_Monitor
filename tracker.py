@@ -91,6 +91,8 @@ def compare_assignments(current_list: List[dict]) -> Tuple[List[dict], List[dict
         old_item = stored.get(key)
         if old_item and old_item.get("uploaded_at") and item.get("is_submitted"):
             item["uploaded_at"] = old_item["uploaded_at"]          # only the app knows this; the portal shows no time
+            if old_item.get("saved_copy"):
+                item["saved_copy"] = old_item["saved_copy"]
 
         if old_item is None:
             item["first_seen"] = now_iso
@@ -126,11 +128,13 @@ def compare_assignments(current_list: List[dict]) -> Tuple[List[dict], List[dict
     return pending, extended, new_items
 
 
-def note_upload(item_id: str, when: datetime) -> None:
-    """Remembers when a file was uploaded through the app."""
+def note_upload(item_id: str, when: datetime, copy: str = "") -> None:
+    """Remembers when a file was uploaded through the app, and where the copy kept for the student is."""
     stored = load_stored_assignments()
     if item_id in stored:
         stored[item_id]["uploaded_at"] = when.isoformat(timespec="seconds")
+        if copy:
+            stored[item_id]["saved_copy"] = copy
         save_assignments(stored)
 
 

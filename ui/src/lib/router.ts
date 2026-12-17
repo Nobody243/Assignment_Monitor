@@ -11,6 +11,7 @@ export const SETTINGS_TABS = [
   { key: 'tracking', label: 'Tracking' },
   { key: 'background', label: 'Background and cloud' },
   { key: 'data', label: 'Data and files' },
+  { key: 'health', label: 'Setup check' },
   { key: 'activity', label: 'Activity' },
   { key: 'about', label: 'About' },
 ] as const
