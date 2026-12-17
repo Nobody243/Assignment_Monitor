@@ -152,9 +152,9 @@ export function AssignmentsPage({ all, colors, now, tab, setTab, course, setCour
                             onClick={() => setClosed(shut ? closed.filter(c => c !== g.title) : [...closed, g.title])}>
                             <ChevronDown className={cn('size-4 transition-transform', shut && '-rotate-90')} />
                             <span className="size-2.5 rounded-full" style={{ backgroundColor: colors[g.title] }} aria-hidden />{g.title}
-                            <span className="num text-muted-foreground/70 font-normal">{g.items.length}</span>
+                            <span className="num text-muted-foreground font-normal">{g.items.length}</span>
                           </button>
-                        ) : <>{g.title}<span className="num text-muted-foreground/70 ml-2 font-normal">{g.items.length}</span></>}
+                        ) : <>{g.title}<span className="num text-muted-foreground ml-2 font-normal">{g.items.length}</span></>}
                       </TableCell>
                     </TableRow>
                   )}
