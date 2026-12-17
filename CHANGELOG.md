@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.9.14 - 2026-12-17
 
 - Assignments is easier to read: a clean list with the number, title, when it was added, the due date and one status. "Newest first" shows which the teacher posted last, with a New badge for the past week. The portal gives no posting date, so older ones say "before" the day the app first saw them.
 - File downloads, upload and the other actions moved into one ⋯ menu on each row (also on right-click) and into the side panel. "By course" gives collapsible, numbered lists with taller course rows. The panel shows upload first, then files, history (including when you uploaded through the app) and one Snooze button.
