@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Setup check warns when GitHub no longer accepts this PC's sign-in for cloud checks. The checks on GitHub keep running, but snoozes and updates cannot reach them until you set cloud checks up again.
+
 ## 1.9.14 - 2026-12-17
 
 - Assignments is easier to read: a clean list with the number, title, when it was added, the due date and one status. "Newest first" shows which the teacher posted last, with a New badge for the past week. The portal gives no posting date, so older ones say "before" the day the app first saw them.
