@@ -1,5 +1,9 @@
 # Phone app changelog
 
+## 1.0.16 - 2026-12-17
+
+- Snooze, Done and Do not disturb reach cloud checks; Lectures collapsible by course; remove the old Tk window and its libraries
+
 ## 1.0.15 - 2026-12-16
 
 - Update dependencies (Playwright 1.66, pytest, ruff, UI patches, workflow actions)
