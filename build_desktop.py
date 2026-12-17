@@ -20,8 +20,21 @@ ROOT = Path(__file__).resolve().parent
 DIST = ROOT / "dist"
 NAME = "AssignmentMonitor"
 sys.path.insert(0, str(ROOT))
-from build import find_iscc  # noqa: E402
 from config import APP_VERSION  # noqa: E402
+
+
+def find_iscc():
+    """Inno Setup's compiler, from ISCC, the usual install folders or PATH."""
+    candidates = [
+        os.environ.get("ISCC", ""),
+        r"C:\Program Files (x86)\Inno Setup 6\ISCC.exe",
+        r"C:\Program Files\Inno Setup 6\ISCC.exe",
+        str(Path(os.environ.get("LOCALAPPDATA", "")) / "Programs" / "Inno Setup 6" / "ISCC.exe"),
+    ]
+    for c in candidates:
+        if c and Path(c).exists():
+            return c
+    return shutil.which("iscc")
 
 NPM = shutil.which("npm") or "npm"
 
