@@ -131,16 +131,31 @@ def build(now: datetime = None, check_portal: bool = True) -> dict:
     checks.append(_log_problem(now))
     if env.get("CLOUD_ENABLED"):
         ok = bool(env.get("CLOUD_REPO") and env.get("GITHUB_TOKEN"))
-        checks.append(
-            {
-                "id": "cloud",
-                "label": "Cloud checks",
-                "status": "ok" if ok else "bad",
-                "detail": f"On, in {env.get('CLOUD_REPO')}."
-                if ok
-                else "On, but the GitHub sign-in is missing. Set up again in Background and cloud.",
-            }
-        )
+        expired = False
+        if ok and check_portal:
+            import cloud
+            expired = cloud.sign_in_valid(env) is False
+        if expired:
+            checks.append(
+                {
+                    "id": "cloud",
+                    "label": "Cloud checks",
+                    "status": "warn",
+                    "detail": f"Still running in {env.get('CLOUD_REPO')}, but GitHub no longer accepts this PC's sign-in, so snoozes and "
+                    "updates cannot reach it. Settings > Background and cloud > set up again.",
+                }
+            )
+        else:
+            checks.append(
+                {
+                    "id": "cloud",
+                    "label": "Cloud checks",
+                    "status": "ok" if ok else "bad",
+                    "detail": f"On, in {env.get('CLOUD_REPO')}."
+                    if ok
+                    else "On, but the GitHub sign-in is missing. Set up again in Background and cloud.",
+                }
+            )
     else:
         checks.append({"id": "cloud", "label": "Cloud checks", "status": "off", "detail": "Off. Alerts come from this PC only."})
     try:

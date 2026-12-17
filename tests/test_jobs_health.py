@@ -77,3 +77,21 @@ def test_returned_work_is_announced(quiet_env, monkeypatch):
     a = {"id": "C#1#T", "course": "C", "title": "T", "due_date": "", "files": {"returned": {"href": "r"}}, "newly_posted": ["returned"]}
     s = jobs.process_sync({"assignments": [a], "courses": ["C"], "semester": "Fall 2026", "errors": {}}, {}, notify=True)
     assert s["posted"] == 1 and announced and announced[0][0][1] == ["returned"]
+
+
+def test_a_revoked_github_sign_in_is_a_warning_not_a_green_tick(monkeypatch):
+    import cloud
+    import health
+    monkeypatch.setattr(cloud, "_request", lambda *a, **k: (401, {}, {}))
+    assert cloud.sign_in_valid({"GITHUB_TOKEN": "gho_x"}) is False
+    assert cloud.sign_in_valid({}) is False
+    monkeypatch.setattr(cloud, "_request", lambda *a, **k: (200, {}, {}))
+    assert cloud.sign_in_valid({"GITHUB_TOKEN": "gho_x"}) is True
+    monkeypatch.setattr(cloud, "_request", lambda *a, **k: (_ for _ in ()).throw(OSError("offline")))
+    assert cloud.sign_in_valid({"GITHUB_TOKEN": "gho_x"}) is None
+    monkeypatch.setattr(cloud, "_request", lambda *a, **k: (401, {}, {}))
+    monkeypatch.setattr(health, "_portal_line", lambda: {"id": "portal", "label": "Portal", "status": "ok", "detail": ""})
+    env = {"CLOUD_ENABLED": True, "CLOUD_REPO": "me/x", "GITHUB_TOKEN": "gho_x"}
+    monkeypatch.setattr(health.config, "load_env", lambda: env)
+    cloud_line = next(c for c in health.build(check_portal=True)["checks"] if c["id"] == "cloud")
+    assert cloud_line["status"] == "warn" and "no longer accepts" in cloud_line["detail"]

@@ -374,6 +374,19 @@ def enabled(env: dict | None = None) -> bool:
     return bool(env.get("CLOUD_ENABLED") and env.get("CLOUD_REPO") and env.get("GITHUB_TOKEN"))
 
 
+def sign_in_valid(env: dict | None = None):
+    """True when GitHub still accepts the saved sign-in, False when it was revoked or expired (the PC can then no longer
+    update the cloud copy or send snoozes; the checks on GitHub keep running on their own secrets), None when unknown."""
+    env = env or load_env()
+    if not env.get("GITHUB_TOKEN"):
+        return False
+    try:
+        status, _, _ = _request("GET", f"{API}/user", env["GITHUB_TOKEN"])
+    except Exception:
+        return None
+    return False if status == 401 else True if status == 200 else None
+
+
 def push_mutes(env: dict | None = None, force: bool = False) -> bool:
     """Tells the cloud checks about snoozes, done marks and do not disturb, so the phone is quiet too. One small file in
     the student's own repository, written only when it changed since the last time. Returns True when something was sent."""
