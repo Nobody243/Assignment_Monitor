@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.9.15 - 2026-12-17
 
 - Setup check warns when GitHub no longer accepts this PC's sign-in for cloud checks. The checks on GitHub keep running, but snoozes and updates cannot reach them until you set cloud checks up again.
 
