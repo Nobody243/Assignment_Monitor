@@ -120,10 +120,7 @@ export function AssignmentsPage({ all, colors, now, tab, setTab, course, setCour
             <SelectContent>{SORTS.map(([k, l]) => <SelectItem key={k} value={k}>{l}</SelectItem>)}</SelectContent>
           </Select>
           <Tabs value={view} onValueChange={v => chooseView(v as 'date' | 'course')}>
-            <TabsList className="group-data-horizontal/tabs:h-11">
-              <TabsTrigger value="date" className="px-5 text-base">List</TabsTrigger>
-              <TabsTrigger value="course" className="px-5 text-base">By course</TabsTrigger>
-            </TabsList>
+            <TabsList><TabsTrigger value="date">List</TabsTrigger><TabsTrigger value="course">By course</TabsTrigger></TabsList>
           </Tabs>
         </div>
       </div>
@@ -149,12 +146,12 @@ export function AssignmentsPage({ all, colors, now, tab, setTab, course, setCour
                 <Fragment key={g.title}>
                   {g.title && (
                     <TableRow className="bg-muted/30 hover:bg-muted/30">
-                      <TableCell colSpan={5} className="text-muted-foreground py-1.5 pl-4 text-xs font-semibold">
+                      <TableCell colSpan={5} className={cn('text-muted-foreground pl-4 font-semibold', view === 'course' ? 'p-0 text-sm' : 'py-2.5 text-sm')}>
                         {view === 'course' ? (
-                          <button type="button" className="flex w-full items-center gap-1.5 text-left" aria-expanded={!shut}
+                          <button type="button" className="hover:bg-muted/60 text-foreground flex min-h-12 w-full items-center gap-2.5 px-4 text-left transition-colors" aria-expanded={!shut}
                             onClick={() => setClosed(shut ? closed.filter(c => c !== g.title) : [...closed, g.title])}>
-                            <ChevronDown className={cn('size-3.5 transition-transform', shut && '-rotate-90')} />
-                            <span className="size-2 rounded-full" style={{ backgroundColor: colors[g.title] }} aria-hidden />{g.title}
+                            <ChevronDown className={cn('size-4 transition-transform', shut && '-rotate-90')} />
+                            <span className="size-2.5 rounded-full" style={{ backgroundColor: colors[g.title] }} aria-hidden />{g.title}
                             <span className="num text-muted-foreground/70 font-normal">{g.items.length}</span>
                           </button>
                         ) : <>{g.title}<span className="num text-muted-foreground/70 ml-2 font-normal">{g.items.length}</span></>}
