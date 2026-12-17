@@ -120,7 +120,10 @@ export function AssignmentsPage({ all, colors, now, tab, setTab, course, setCour
             <SelectContent>{SORTS.map(([k, l]) => <SelectItem key={k} value={k}>{l}</SelectItem>)}</SelectContent>
           </Select>
           <Tabs value={view} onValueChange={v => chooseView(v as 'date' | 'course')}>
-            <TabsList><TabsTrigger value="date">List</TabsTrigger><TabsTrigger value="course">By course</TabsTrigger></TabsList>
+            <TabsList className="group-data-horizontal/tabs:h-11">
+              <TabsTrigger value="date" className="px-5 text-base">List</TabsTrigger>
+              <TabsTrigger value="course" className="px-5 text-base">By course</TabsTrigger>
+            </TabsList>
           </Tabs>
         </div>
       </div>
