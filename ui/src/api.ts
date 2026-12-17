@@ -19,6 +19,7 @@ export type Assignment = {
   action: string
   open: boolean
   can_upload: boolean
+  snoozed_until?: string | null
   can_replace: boolean
   files?: Record<string, { href: string; label: string; filename: string }>
 }
@@ -90,6 +91,9 @@ export function checkFile(f: File): string {
   if (f.size > MAX_BYTES) return `That file is ${(f.size / 1048576).toFixed(1)} MB; the portal's limit is 15 MB.`
   return ''
 }
+
+export const snoozeAssignment = (id: string, minutes: number) =>
+  post<{ ok: boolean; snoozed_until: string | null }>(`/api/assignments/snooze?id=${encodeURIComponent(id)}&minutes=${minutes}`)
 
 export type FileKind = 'brief' | 'submission' | 'returned' | 'solution' | 'all'
 export const downloadAssignmentFiles = (id: string, kind: FileKind = 'all') =>

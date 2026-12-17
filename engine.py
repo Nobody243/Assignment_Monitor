@@ -15,6 +15,7 @@ Endpoints (all JSON, all need  Authorization: Bearer <token>):
     POST /api/sync                                     one check of everything (a job)
     POST /api/assignments/upload?id=..&replace=0|1     the request body is the file, X-Filename names it (a job)
     POST /api/assignments/delete?id=..                 deletes your submission (a job)
+    POST /api/assignments/snooze?id=..&minutes=N       no reminders for this one for N minutes (0 ends it)
 One action runs at a time, as in the window: a second one gets 409.
 """
 import argparse
@@ -37,6 +38,7 @@ import cli
 import config
 import lms_scraper as scraper
 import settings_api
+import reminders
 import tracker
 from campus import attendance_margin
 from config import APP_NAME, APP_VERSION, DATA_DIR, LOG_PATH, lectures_dir, load_env, load_meta
@@ -64,6 +66,8 @@ def assignment_view(a: dict, now: datetime) -> dict:
     out.update({"urgency": info["key"], "label": info["label"], "days": info["days"],
                 "due_at": due.isoformat() if due else None, "open": is_open_pending(a),
                 "can_upload": can_add, "can_replace": can_replace})
+    until = reminders.snoozed_until(a.get("id"), now)
+    out["snoozed_until"] = until.isoformat(timespec="seconds") if until else None
     return out
 
 
@@ -416,6 +420,20 @@ class Handler(BaseHTTPRequestHandler):
             return self._send(res[0], res[1])
         if url.path == "/api/sync":
             jid = JOBS.start("sync", job_sync())
+        elif url.path == "/api/assignments/snooze":            # minutes=0 ends a snooze
+            a = self._record(qs)
+            if not a:
+                return self._send(404, {"error": "no such assignment"})
+            try:
+                minutes = int((qs.get("minutes") or [""])[0])
+            except ValueError:
+                return self._send(400, {"error": "Say how many minutes."})
+            if minutes <= 0:
+                reminders.unsnooze(a["id"])
+                return self._send(200, {"ok": True, "snoozed_until": None})
+            until = reminders.snooze_minutes(a["id"], minutes)
+            log.info("Snoozed %s until %s", a.get("title"), until)
+            return self._send(200, {"ok": True, "snoozed_until": until.isoformat(timespec="seconds")})
         elif url.path == "/api/assignments/delete":
             a = self._record(qs)
             if not a:

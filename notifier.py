@@ -103,6 +103,8 @@ def alert_assignments(pending: list, extended: list) -> None:
     env = load_env()
     days_ahead = int(env.get("NOTIFY_DAYS_AHEAD", 3))
 
+    import reminders
+    pending = [p for p in pending if not reminders.is_muted(p)]          # snoozed or marked done: not part of the pop-up
     due_today = [p for p in pending if classify(p)["key"] == "today"]
     due_soon = [p for p in pending if (classify(p)["days"] or 99) <= days_ahead and classify(p)["key"] != "today"]
 

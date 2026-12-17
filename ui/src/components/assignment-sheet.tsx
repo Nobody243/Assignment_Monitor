@@ -3,12 +3,14 @@ import { CircleCheck, Download, FileText, Trash2, Upload } from 'lucide-react'
 import { ALLOWED, checkFile, type Assignment, type FileKind } from '@/api'
 import { StatusBadge } from '@/components/assignments-table'
 import { Alert } from '@/components/inline-alert'
+import { Snooze } from '@/components/snooze'
 import { FILE_LABELS, fileKinds } from '@/pages/assignments-page'
 import { Button } from '@/components/ui/button'
 import { Progress } from '@/components/ui/progress'
 import { Separator } from '@/components/ui/separator'
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet'
 import { countdown, dueParts, sizeLabel } from '@/format'
+import { imageToPdf } from '@/lib/image-pdf'
 import { cn } from '@/lib/utils'
 import type { Running } from '@/useEngine'
 
@@ -30,20 +32,21 @@ type Props = {
   onClose: () => void
   onUpload: (file: File, replace: boolean) => void
   onDelete: () => void
+  onSnooze: (minutes: number) => void
   onDownload: (kind: FileKind) => void
 }
 
-export function AssignmentSheet({ a, now, demo, running, onClose, onUpload, onDelete, onDownload }: Props) {
+export function AssignmentSheet({ a, now, demo, running, onClose, onUpload, onDelete, onSnooze, onDownload }: Props) {
   return (
     <Sheet open={!!a} onOpenChange={o => { if (!o && !(running && running.assignmentId === a?.id)) onClose() }}>
       <SheetContent className="flex w-full flex-col gap-0 overflow-y-auto sm:max-w-md">
-        {a && <Body key={a.id} a={a} now={now} demo={demo} running={running} onUpload={onUpload} onDelete={onDelete} onDownload={onDownload} />}
+        {a && <Body key={a.id} a={a} now={now} demo={demo} running={running} onUpload={onUpload} onDelete={onDelete} onSnooze={onSnooze} onDownload={onDownload} />}
       </SheetContent>
     </Sheet>
   )
 }
 
-function Body({ a, now, demo, running, onUpload, onDelete, onDownload }: Omit<Props, 'onClose' | 'a'> & { a: Assignment }) {
+function Body({ a, now, demo, running, onUpload, onDelete, onSnooze, onDownload }: Omit<Props, 'onClose' | 'a'> & { a: Assignment }) {
   const [file, setFile] = useState<File | null>(null)
   const [error, setError] = useState('')
   const [over, setOver] = useState(false)
@@ -67,6 +70,20 @@ function Body({ a, now, demo, running, onUpload, onDelete, onDownload }: Omit<Pr
     setError(bad)
     setFile(bad ? null : f)
   }
+
+  // Ctrl+V: a file copied in Explorer goes in as it is; a screenshot becomes a PDF, which the portal accepts
+  useEffect(() => {
+    if (!canAct || running) return
+    const paste = (e: ClipboardEvent) => {
+      const f = e.clipboardData?.files[0]
+      if (!f) return                                             // plain text: leave it to whatever field has focus
+      e.preventDefault()
+      if (!f.type.startsWith('image/')) return choose(f)
+      void imageToPdf(f, `screenshot-${a.assign_no}.pdf`).then(choose, () => setError('That picture could not be read.'))
+    }
+    window.addEventListener('paste', paste)
+    return () => window.removeEventListener('paste', paste)
+  })
 
   return (
     <>
@@ -109,6 +126,8 @@ function Body({ a, now, demo, running, onUpload, onDelete, onDownload }: Omit<Pr
 
         <Separator />
 
+        {a.open && !demo && (<><Snooze a={a} now={now} disabled={!!running} onSnooze={onSnooze} /><Separator /></>)}
+
         {mine && running ? (
           <div className="flex flex-col gap-3 rounded-lg border p-4" role="status" aria-live="polite">
             <div className="text-sm font-medium">{running.kind === 'delete' ? 'Deleting' : replace ? 'Replacing' : 'Uploading'}</div>
@@ -126,8 +145,9 @@ function Body({ a, now, demo, running, onUpload, onDelete, onDownload }: Omit<Pr
                   className={cn('text-muted-foreground flex flex-col items-center gap-1.5 rounded-lg border border-dashed px-4 py-9 text-center transition-colors hover:bg-muted/50 disabled:opacity-50',
                     over && 'border-brand bg-brand/5 text-foreground')}>
                   <Upload className="text-foreground size-5" />
-                  <span className="text-foreground text-sm font-medium">Drop a file here</span>
+                  <span className="text-foreground text-sm font-medium">Drop a file here, or press Ctrl+V</span>
                   <span className="text-xs">or click to choose · PDF, Word, Excel or zip · up to 15 MB</span>
+                  <span className="text-xs">A pasted screenshot is turned into a PDF.</span>
                 </button>
                 {error && <Alert tone="warning">{error}</Alert>}
               </>

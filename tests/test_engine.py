@@ -413,3 +413,17 @@ def test_the_summary_endpoint_serves_the_phone_file(api):
     st, body, _h = call("GET", "/api/summary")
     assert st == 200 and body["schema"] == 1 and "assignments" in body and "password" not in json.dumps(body).lower()
     assert call("GET", "/api/summary", token=None)[0] == 401
+
+
+def test_snoozing_an_assignment_shows_in_the_state_and_can_be_ended(api, monkeypatch, tmp_path):
+    call, _w, _b = api
+    monkeypatch.setattr(tracker, "REMINDERS_PATH", tmp_path / "rem.json")
+    url = "/api/assignments/snooze?id=SQA%233%23Test&minutes="
+    st, body, _h = call("POST", url + "90")
+    assert st == 200 and body["snoozed_until"]
+    rows = {a["id"]: a for a in call("GET", "/api/state")[1]["assignments"]}
+    assert rows[REC["id"]]["snoozed_until"] == body["snoozed_until"] and rows[PAST["id"]]["snoozed_until"] is None
+    assert call("POST", url + "0")[1]["snoozed_until"] is None
+    assert {a["id"]: a for a in call("GET", "/api/state")[1]["assignments"]}[REC["id"]]["snoozed_until"] is None
+    assert call("POST", url + "soon")[0] == 400
+    assert call("POST", "/api/assignments/snooze?id=nope&minutes=5")[0] == 404

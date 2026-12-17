@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { CircleHelp, RefreshCw, Search } from 'lucide-react'
-import { patchSettings, deleteSubmission, downloadAssignmentFiles, downloadLectures, getSettings, getUpdate, installUpdate, openFolder, startSync, uploadFile, type Assignment, type FileKind } from '@/api'
+import { patchSettings, deleteSubmission, snoozeAssignment, downloadAssignmentFiles, downloadLectures, getSettings, getUpdate, installUpdate, openFolder, startSync, uploadFile, type Assignment, type FileKind } from '@/api'
 import { AppSidebar, NAV_ORDER } from '@/components/app-sidebar'
 import { AssignmentSheet } from '@/components/assignment-sheet'
 import { CommandMenu } from '@/components/command-menu'
@@ -172,6 +172,14 @@ export default function App() {
     if (r.ok) toast.success(r.message); else toast.error('The update did not install', { description: r.message })
   }
 
+  const doSnooze = async (item: Assignment, minutes: number) => {
+    try {
+      await snoozeAssignment(item.id, minutes)
+      await refresh(true)
+      toast.success(minutes ? `${item.title}: reminders snoozed` : `${item.title}: reminders are back on`)
+    } catch (e) { toast.error(e instanceof Error ? e.message : 'Could not snooze it') }
+  }
+
   const doUpload = async ({ a, file, replace }: PendingUpload) => {
     const r = await run('upload', () => uploadFile(a.id, file, replace), a.id)
     if (r.ok) toast.success(`${a.title}: ${replace ? 'submission replaced' : 'uploaded'}`, { description: r.message })
@@ -287,7 +295,7 @@ export default function App() {
         </SidebarInset>
 
         <AssignmentSheet a={sel} now={now} demo={demo} running={running} onClose={() => setSelId(null)}
-          onUpload={(file, replace) => sel && setPendingUpload({ a: sel, file, replace })} onDelete={() => sel && setPendingDelete(sel)} onDownload={kind => sel && void doDownload([sel], kind)} />
+          onUpload={(file, replace) => sel && setPendingUpload({ a: sel, file, replace })} onDelete={() => sel && setPendingDelete(sel)} onSnooze={m => sel && void doSnooze(sel, m)} onDownload={kind => sel && void doDownload([sel], kind)} />
 
         <ConfirmDialog open={!!newVersion} onOpenChange={o => { if (!o) setNewVersion(null) }} title={`Install version ${newVersion ?? ''}?`}
           description="The app downloads the update, checks it against the checksum published with the release, then closes and reopens by itself. Your data and settings are kept."

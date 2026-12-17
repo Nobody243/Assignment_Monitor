@@ -38,6 +38,35 @@ def snooze(item_id: str, hours: int = 1, now: datetime = None) -> datetime:
     return until
 
 
+MIN_SNOOZE, MAX_SNOOZE = 5, 7 * 24 * 60          # minutes
+
+
+def snooze_minutes(item_id: str, minutes: int, now: datetime = None) -> datetime:
+    """The same for a length the student typed in the app: five minutes to a week."""
+    now = now or datetime.now()
+    until = now + timedelta(minutes=max(MIN_SNOOZE, min(int(minutes), MAX_SNOOZE)))
+    store = _store()
+    store[SNOOZE + item_id] = until.isoformat(timespec="seconds")
+    _put(store)
+    return until
+
+
+def unsnooze(item_id: str) -> None:
+    """Reminders again from now; nothing extra is sent for the snooze that was cancelled."""
+    store = _store()
+    if store.pop(SNOOZE + item_id, None) is not None:
+        _put(store)
+
+
+def snoozed_until(item_id: str, now: datetime = None):
+    """The end of a running snooze, or None."""
+    try:
+        until = datetime.fromisoformat(_store().get(SNOOZE + str(item_id)) or "")
+    except ValueError:
+        return None
+    return until if until > (now or datetime.now()) else None
+
+
 def acknowledge(item: dict) -> None:
     """The student says it is handled: no more reminders for this deadline. The portal stays the judge of whether it is
     submitted; a moved deadline starts reminders again."""

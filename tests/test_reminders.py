@@ -162,3 +162,31 @@ def test_the_support_report_builds_without_secrets(store, monkeypatch):
     report = support.build_report(20)
     assert report.startswith(config.APP_NAME) and "<enrollment>" in report and "01-123456-789" not in report
     assert "PASSWORD" not in report.upper().replace("CREDENTIALS SAVED", "")
+
+
+def test_a_custom_snooze_is_bounded_shown_and_can_be_cancelled(store):
+    now = datetime.now()
+    item = _item(now, 6, "c")
+    assert reminders.snooze_minutes(item["id"], 90, now) == now + timedelta(minutes=90)
+    assert reminders.snoozed_until(item["id"], now).replace(microsecond=0) == (now + timedelta(minutes=90)).replace(microsecond=0)
+    assert reminders.is_muted(item, now + timedelta(minutes=89))
+    assert reminders.snoozed_until(item["id"], now + timedelta(minutes=91)) is None
+    assert reminders.snooze_minutes("x", 1, now) == now + timedelta(minutes=5)
+    assert reminders.snooze_minutes("x", 10**9, now) == now + timedelta(days=7)
+    reminders.unsnooze(item["id"])
+    assert not reminders.is_muted(item, now)
+    assert item["id"] not in reminders.due_snoozes(now + timedelta(days=8))        # cancelled: no extra wake-up
+
+
+def test_a_snoozed_assignment_is_left_out_of_the_after_check_popup(store, monkeypatch):
+    import notifier
+    now = datetime.now()
+    quiet, loud = _item(now, 48, "q", title="Quiet one"), _item(now, 48, "l", title="Loud one")
+    reminders.snooze_minutes(quiet["id"], 120)
+    sent = []
+    monkeypatch.setattr(notifier, "_notify", lambda title, body, *a, **k: sent.append(body))
+    notifier.alert_assignments([quiet, loud], [])
+    assert "Loud one" in sent[0] and "Quiet one" not in sent[0]
+    reminders.snooze_minutes(loud["id"], 120)
+    notifier.alert_assignments([quiet, loud], [])
+    assert len(sent) == 1                                                            # everything snoozed: no pop-up
