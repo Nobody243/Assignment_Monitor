@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { Download, FolderOpen, Paperclip, Search } from 'lucide-react'
+import { ChevronDown, Download, FolderOpen, Paperclip, Search } from 'lucide-react'
 import type { Lecture } from '@/api'
 import { PageHeader, Stat } from '@/components/page-header'
 import { Badge } from '@/components/ui/badge'
@@ -22,6 +22,7 @@ export function LecturesPage({ lectures, colors, now, busy, demo, folder, onDown
   const [course, setCourse] = useState('all')
   const [query, setQuery] = useState('')
   const [picked, setPicked] = useState<Set<string>>(new Set())
+  const [closed, setClosed] = useState<string[]>([])            // courses folded away
 
   const notes = lectures.filter(l => l.kind !== 'misc')
   const misc = lectures.filter(l => l.kind === 'misc')
@@ -73,6 +74,9 @@ export function LecturesPage({ lectures, colors, now, busy, demo, folder, onDown
             <SelectTrigger size="sm" className="w-52" aria-label="Course"><SelectValue /></SelectTrigger>
             <SelectContent><SelectItem value="all">All courses</SelectItem>{courses.map(c => <SelectItem key={c} value={c}>{c}</SelectItem>)}</SelectContent>
           </Select>
+          {grouped.length > 1 && (
+            <Button variant="outline" size="sm" onClick={() => setClosed(closed.length ? [] : grouped.map(g => g.course))}>{closed.length ? 'Expand all' : 'Collapse all'}</Button>
+          )}
         </div>
       </div>
 
@@ -80,15 +84,22 @@ export function LecturesPage({ lectures, colors, now, busy, demo, folder, onDown
         <Empty className="border border-dashed"><EmptyHeader><EmptyTitle>Nothing here</EmptyTitle><EmptyDescription>{query ? `No file matches “${query}”.` : 'No files for this view yet.'}</EmptyDescription></EmptyHeader></Empty>
       ) : grouped.map(g => {
         const all = g.items.every(i => picked.has(i.id))
+        const shut = closed.includes(g.course) && !q                  // a search always shows what it found
+        const picks = g.items.filter(i => picked.has(i.id)).length
         return (
           <section key={g.course} className="bg-card panel-lift overflow-hidden rounded-2xl border" aria-label={g.course}>
-            <div className="bg-muted/40 flex items-center gap-3 border-b px-4 py-2.5">
+            <div className={cn('bg-muted/40 flex min-h-12 items-center gap-3 pl-4', !shut && 'border-b')}>
               <Checkbox checked={all} onCheckedChange={() => toggleCourse(g.items)} aria-label={`Select all in ${g.course}`} />
-              <span className="size-2.5 rounded-full" style={{ backgroundColor: colors[g.course] }} aria-hidden />
-              <h2 className="min-w-0 flex-1 truncate text-sm font-semibold">{g.course}</h2>
-              <span className="num text-muted-foreground text-xs">{g.items.length}</span>
+              <button type="button" aria-expanded={!shut} onClick={() => setClosed(shut ? closed.filter(c => c !== g.course) : [...closed, g.course])}
+                className="hover:bg-muted/60 flex min-h-12 min-w-0 flex-1 items-center gap-2.5 pr-4 text-left transition-colors">
+                <span className="size-2.5 shrink-0 rounded-full" style={{ backgroundColor: colors[g.course] }} aria-hidden />
+                <h2 className="min-w-0 flex-1 truncate text-sm font-semibold">{g.course}</h2>
+                {shut && picks > 0 && <span className="num text-primary text-xs">{picks} selected</span>}
+                <span className="num text-muted-foreground text-xs">{g.items.length}</span>
+                <ChevronDown className={cn('text-muted-foreground size-4 transition-transform', shut && '-rotate-90')} />
+              </button>
             </div>
-            <ul className="divide-y">
+            {!shut && <ul className="divide-y">
               {g.items.map(l => (
                 <li key={l.id}>
                   <label className={cn('hover:bg-muted/40 flex cursor-pointer items-start gap-3 px-4 py-3 transition-colors', picked.has(l.id) && 'bg-muted/50')}>
@@ -108,7 +119,7 @@ export function LecturesPage({ lectures, colors, now, busy, demo, folder, onDown
                   </label>
                 </li>
               ))}
-            </ul>
+            </ul>}
           </section>
         )
       })}

@@ -37,8 +37,6 @@ jobs:
           bandit -q -r . -x ./tests,./website,./build,./dist -ll
       - name: Unit tests
         shell: bash
-        env:
-          AM_GUI_TESTS: "1"
         run: |
           # a red run explains itself: the failing tests become annotations on the run summary
           pytest -ra --tb=short > pytest.log 2>&1 || { python .github/scripts/annotate_failures.py pytest.log; tail -n 80 pytest.log; exit 1; }
@@ -53,7 +51,7 @@ jobs:
     # every commit on main and every version tag produces the installer and the portable zip
     needs: test
     if: github.event_name != 'pull_request'
-    runs-on: windows-latest   # ships with Inno Setup 6, so build.py also produces the installer
+    runs-on: windows-latest   # ships with Inno Setup 6, so build_desktop.py also produces the installer
     env:
       # Code signing (SignPath Foundation) switches on automatically once the two secrets exist.
       HAS_SIGNPATH: ${{ secrets.SIGNPATH_API_TOKEN != '' && secrets.SIGNPATH_ORGANIZATION_ID != '' }}

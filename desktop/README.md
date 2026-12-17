@@ -62,4 +62,4 @@ GitHub's "latest release" could be either. Two rules keep the desktop app's upda
 ## Not done yet
 
 Code signing (the SignPath hook in `build.yml` still applies once the release build switches to `build_desktop.py`), and switching
-`build.yml` from `python build.py` to `python build_desktop.py` when this branch becomes the release.
+`build.yml` builds with `python build_desktop.py`.

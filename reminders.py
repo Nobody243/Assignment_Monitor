@@ -23,6 +23,39 @@ def _store() -> dict:
     return tracker._load_json(tracker.REMINDERS_PATH, {})
 
 
+MUTES_NAME = "mutes.json"
+
+
+def mutes_path():
+    return tracker.REMINDERS_PATH.parent / MUTES_NAME
+
+
+def _mutes() -> dict:
+    """Snoozes, done marks and do not disturb as the PC last pushed them. Only a cloud check has this file: the PC keeps
+    its own in reminders.json. Read-only: the cloud run never writes it."""
+    return {k: v for k, v in tracker._load_json(mutes_path(), {}).items() if k.startswith((SNOOZE, ACK, DND))}
+
+
+def _view() -> dict:
+    return {**_store(), **_mutes()}
+
+
+def mute_keys() -> dict:
+    """What the cloud checks need to know: the unexpired snoozes, every done mark, and do not disturb."""
+    now = datetime.now()
+    out = {}
+    for k, v in _store().items():
+        if k.startswith(ACK):
+            out[k] = v
+        elif k.startswith((SNOOZE, DND)):
+            try:
+                if datetime.fromisoformat(v) > now:
+                    out[k] = v
+            except ValueError:
+                pass
+    return out
+
+
 def _put(store: dict) -> None:
     tracker._save_json(tracker.REMINDERS_PATH, store)
 
@@ -61,7 +94,7 @@ def unsnooze(item_id: str) -> None:
 def snoozed_until(item_id: str, now: datetime = None):
     """The end of a running snooze, or None."""
     try:
-        until = datetime.fromisoformat(_store().get(SNOOZE + str(item_id)) or "")
+        until = datetime.fromisoformat(_view().get(SNOOZE + str(item_id)) or "")
     except ValueError:
         return None
     return until if until > (now or datetime.now()) else None
@@ -76,7 +109,7 @@ def acknowledge(item: dict) -> None:
 
 
 def is_acked(item: dict) -> bool:
-    return f"{ACK}{item.get('id')}:{_due_stamp(item)}" in _store()
+    return f"{ACK}{item.get('id')}:{_due_stamp(item)}" in _view()
 
 
 def unacknowledge(item: dict) -> None:
@@ -107,7 +140,7 @@ def clear_dnd() -> None:
 
 def dnd_until(now: datetime = None):
     try:
-        until = datetime.fromisoformat(_store().get(DND) or "")
+        until = datetime.fromisoformat(_view().get(DND) or "")
     except ValueError:
         return None
     return until if until > (now or datetime.now()) else None
@@ -115,7 +148,7 @@ def dnd_until(now: datetime = None):
 
 def is_muted(item: dict, now: datetime = None) -> bool:
     now = now or datetime.now()
-    store = _store()
+    store = _view()
     if f"{ACK}{item.get('id')}:{_due_stamp(item)}" in store:
         return True
     until = store.get(SNOOZE + str(item.get("id")))

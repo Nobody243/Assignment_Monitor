@@ -7,8 +7,7 @@ Assignment Monitor is MIT licensed. The installed app bundles these open-source 
 | [Python](https://www.python.org/) 3.x | runtime | PSF License |
 | [Playwright for Python](https://github.com/microsoft/playwright-python) + Node driver | signs in to the portal in a real browser | Apache License 2.0 |
 | [CustomTkinter](https://github.com/TomSchimansky/CustomTkinter) | user interface | CC0 1.0 / MIT (see project) |
-| [pystray](https://github.com/moses-palmer/pystray) | system tray icon | LGPL v3. Bundled unmodified as replaceable Python files under `_internal/pystray`, so you may swap in your own copy. |
-| [Pillow](https://python-pillow.org/) | loads the tray icon image | MIT-CMU (HPND) |
+| [Pillow](https://python-pillow.org/) | draws the timetable images | MIT-CMU (HPND) |
 | [lxml](https://lxml.de/) | parses the assignments table | BSD 3-Clause |
 | [winotify](https://github.com/versa-syahptr/winotify) | Windows notifications | MIT |
 | [pywebpush](https://github.com/web-push-libs/pywebpush), [py-vapid](https://github.com/web-push-libs/vapid) | sends the optional phone pushes (Web Push with VAPID) | MPL 2.0 |

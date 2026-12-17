@@ -1,5 +1,17 @@
 # Changelog
 
+## Unreleased
+
+- Assignments is easier to read: a clean list with the number, title, when it was added, the due date and one status. "Newest first" shows which the teacher posted last, with a New badge for the past week. The portal gives no posting date, so older ones say "before" the day the app first saw them.
+- File downloads, upload and the other actions moved into one ⋯ menu on each row (also on right-click) and into the side panel. "By course" gives collapsible, numbered lists with taller course rows. The panel shows upload first, then files, history (including when you uploaded through the app) and one Snooze button.
+- Do not disturb: the moon button at the top pauses every alert from this PC for 30 minutes, 1 hour, 3 hours or until 8 AM. Reminders for what is due are held, not lost.
+- Snooze, Done and Do not disturb also reach your cloud checks, so the phone and email stay quiet too (the PC sends a small file to your own repository). The cloud workflow now rebases before it saves its state, so a snooze made while a check runs cannot make that check fail.
+- "Done: stop reminding me" in an assignment's Snooze menu turns reminders off for that deadline; it can be turned back on.
+- Every file you upload through the app is also copied to your Lectures folder (course, Assignments, assignment, My submissions) with the time, and the assignment's History has an Open folder link.
+- New Settings page "Setup check": scheduled checks, saved sign-in, last check, portal, recent problems, cloud checks and disk space in one list.
+- Settings, Notifications: "Repeat the day-of reminder" (every hour by default), so the pop-up and voice need not come every hour.
+- After an update the app shows what changed, once. Home's week card shows at most three deadlines a day with "+N more"; the Attendance explanation is folded under "How is this worked out?"; Announcements lost its three summary boxes; the sidebar counts are larger; Lectures can be collapsed by course.
+
 ## 1.9.13 - 2026-12-17
 
 - Paste to upload: with an assignment open, Ctrl+V adds a copied file or a screenshot (turned into a PDF). You still press Upload yourself.

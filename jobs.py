@@ -306,6 +306,12 @@ def run_reminder(test: bool = False) -> int:
     morning reminder on exam days."""
     env = load_env()
     import reminders
+    if not test:
+        try:
+            import cloud
+            cloud.push_mutes(env)                 # catches up if the snooze was made while offline
+        except Exception as e:
+            log.debug("mutes not sent: %s", e)
     if not test and reminders.dnd_until():
         log.info("Hourly check skipped: do not disturb is on.")
         return 0

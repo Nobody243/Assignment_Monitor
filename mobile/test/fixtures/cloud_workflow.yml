@@ -76,11 +76,12 @@ jobs:
         run: python app/cloud_check.py ${{ inputs.mode || 'check' }}
       - name: Save state
         # every run commits (at least the timestamp): GitHub switches off the schedule of a repository that has
-        # had no commits for 60 days, which a quiet semester break would otherwise trigger
+        # had no commits for 60 days, which a quiet semester break would otherwise trigger. The PC can add a commit
+        # while this runs (a snooze, see mutes.json), so the push is rebased onto it first.
         if: always()
         run: |
           git config user.name "Assignment Monitor"
           git config user.email "noreply@users.noreply.github.com"
           date -u +%Y-%m-%dT%H:%MZ > state/last_run.txt
           git add state
-          git diff --cached --quiet || (git commit -q -m "state $(date -u +%Y-%m-%dT%H:%MZ)" && git push -q)
+          git diff --cached --quiet || (git commit -q -m "state $(date -u +%Y-%m-%dT%H:%MZ)" && git pull --rebase -q && git push -q)

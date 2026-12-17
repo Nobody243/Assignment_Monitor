@@ -33,7 +33,7 @@ export function DoNotDisturb({ until, now, onSet }: { until: string | null; now:
         <DropdownMenuItem onSelect={() => onSet(180)}>For 3 hours</DropdownMenuItem>
         <DropdownMenuItem onSelect={() => onSet(untilTomorrowMorning())}>Until 8 AM tomorrow</DropdownMenuItem>
         <DropdownMenuSeparator />
-        <p className="text-muted-foreground px-2 py-1.5 text-xs">Reminders for what is due are held, not lost: they come after it ends. Cloud checks on GitHub still send phone alerts.</p>
+        <p className="text-muted-foreground px-2 py-1.5 text-xs">Reminders for what is due are held, not lost: they come after it ends. If cloud checks are on, they follow it too.</p>
       </DropdownMenuContent>
     </DropdownMenu>
   )

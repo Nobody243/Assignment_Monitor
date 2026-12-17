@@ -306,14 +306,15 @@ jobs:
         run: python app/cloud_check.py ${{{{ inputs.mode || 'check' }}}}
       - name: Save state
         # every run commits (at least the timestamp): GitHub switches off the schedule of a repository that has
-        # had no commits for 60 days, which a quiet semester break would otherwise trigger
+        # had no commits for 60 days, which a quiet semester break would otherwise trigger. The PC can add a commit
+        # while this runs (a snooze, see mutes.json), so the push is rebased onto it first.
         if: always()
         run: |
           git config user.name "{APP_NAME}"
           git config user.email "noreply@users.noreply.github.com"
           date -u +%Y-%m-%dT%H:%MZ > state/last_run.txt
           git add state
-          git diff --cached --quiet || (git commit -q -m "state $(date -u +%Y-%m-%dT%H:%MZ)" && git push -q)
+          git diff --cached --quiet || (git commit -q -m "state $(date -u +%Y-%m-%dT%H:%MZ)" && git pull --rebase -q && git push -q)
 """
 
 
@@ -371,6 +372,26 @@ def setup(token: str, env: dict | None = None, progress=None) -> dict:
 def enabled(env: dict | None = None) -> bool:
     env = env or load_env()
     return bool(env.get("CLOUD_ENABLED") and env.get("CLOUD_REPO") and env.get("GITHUB_TOKEN"))
+
+
+def push_mutes(env: dict | None = None, force: bool = False) -> bool:
+    """Tells the cloud checks about snoozes, done marks and do not disturb, so the phone is quiet too. One small file in
+    the student's own repository, written only when it changed since the last time. Returns True when something was sent."""
+    env = env or load_env()
+    if not enabled(env):
+        return False
+    import reminders
+    body = json.dumps(reminders.mute_keys(), sort_keys=True)
+    digest = hashlib.sha256(body.encode("utf-8")).hexdigest()
+    marker = DATA_DIR / "mutes.sent"
+    try:
+        if not force and marker.read_text(encoding="utf-8").strip() == digest:
+            return False
+    except OSError:
+        pass
+    put_file(env["GITHUB_TOKEN"], env["CLOUD_REPO"], f"state/data/{reminders.MUTES_NAME}", body.encode("utf-8"), "snoozes from the PC")
+    marker.write_text(digest, encoding="utf-8")
+    return True
 
 
 def fingerprint(env: dict) -> str:

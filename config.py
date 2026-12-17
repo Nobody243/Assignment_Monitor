@@ -1,6 +1,6 @@
 """Paths, settings and logging shared by every part of the app.
 
-Works both from source (python app.py) and as the packaged executable, where the
+Works both from source (python engine.py) and as the packaged executable, where the
 read-only resources live next to the exe and all writable data goes to %LOCALAPPDATA%.
 """
 import json
@@ -224,7 +224,7 @@ def app_command(*args: str) -> list:
         return [sys.executable, *args]
     pythonw = Path(sys.executable).with_name("pythonw.exe")
     exe = pythonw if pythonw.exists() else Path(sys.executable)
-    return [str(exe), str(SOURCE_DIR / "app.py"), *args]
+    return [str(exe), str(SOURCE_DIR / "engine.py"), *args]
 
 
 class Settings(dict):

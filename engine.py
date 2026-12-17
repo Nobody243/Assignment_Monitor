@@ -220,6 +220,17 @@ def private_upload_path(raw_name: str) -> str:
     return path
 
 
+def push_mutes_later() -> None:
+    """After a snooze, done or do not disturb: tell the cloud checks, without making the student wait for GitHub."""
+    def run():
+        try:
+            import cloud
+            cloud.push_mutes()
+        except Exception as e:
+            log.warning("Could not tell the cloud checks about the snooze (it will be sent later): %s", str(e)[:200])
+    threading.Thread(target=run, daemon=True).start()
+
+
 def keep_copy(a: dict, path: str, now: datetime = None) -> str:
     """A copy of what is being submitted, in the assignment's folder under 'My submissions', named with the time. It is
     proof of what was handed in, and the only record if the portal's own copy is later lost. Returns the folder, or ''."""
@@ -462,8 +473,10 @@ class Handler(BaseHTTPRequestHandler):
                 return self._send(400, {"error": "Say how many minutes."})
             if minutes <= 0:
                 reminders.unsnooze(a["id"])
+                push_mutes_later()
                 return self._send(200, {"ok": True, "snoozed_until": None})
             until = reminders.snooze_minutes(a["id"], minutes)
+            push_mutes_later()
             log.info("Snoozed %s until %s", a.get("title"), until)
             return self._send(200, {"ok": True, "snoozed_until": until.isoformat(timespec="seconds")})
         elif url.path == "/api/assignments/done":              # on=1 stops reminders for this deadline, on=0 brings them back
@@ -474,6 +487,7 @@ class Handler(BaseHTTPRequestHandler):
                 reminders.unacknowledge(a)
             else:
                 reminders.acknowledge(a)
+            push_mutes_later()
             return self._send(200, {"ok": True, "reminders_off": reminders.is_acked(a)})
         elif url.path == "/api/dnd":                           # minutes=0 ends it
             try:
@@ -482,8 +496,11 @@ class Handler(BaseHTTPRequestHandler):
                 return self._send(400, {"error": "Say how many minutes."})
             if minutes <= 0:
                 reminders.clear_dnd()
+                push_mutes_later()
                 return self._send(200, {"ok": True, "dnd_until": None})
-            return self._send(200, {"ok": True, "dnd_until": reminders.set_dnd(minutes).isoformat(timespec="seconds")})
+            until = reminders.set_dnd(minutes)
+            push_mutes_later()
+            return self._send(200, {"ok": True, "dnd_until": until.isoformat(timespec="seconds")})
         elif url.path == "/api/assignments/open-copy":
             a = self._record(qs)
             folder = (a or {}).get("saved_copy")

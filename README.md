@@ -97,23 +97,20 @@ Assignment Monitor is an independent student project and is not affiliated with,
 git clone https://github.com/Nobody243/Assignment_Monitor.git
 cd Assignment_Monitor
 pip install -r requirements.txt
-python app.py
+python engine.py --dev                 # the engine on 127.0.0.1:8765 (token "dev")
+cd ui && npm install && npm run dev    # the interface on http://localhost:5173
 ```
 
 Command-line modes (also what the scheduled tasks call):
 
 ```
-python app.py --check                sync and notify
-python app.py --check -q             sync without notifications
-python app.py --remind               hourly same-day reminder
-python app.py --status               print saved assignments
-python app.py --test-alert           test notification and voice
-python app.py --tray                 start minimized to the tray
-python app.py --quit                 ask the running instance to quit
-python app.py --setup                open the sign-in screen (switch account)
-python app.py --view timetable       open the window on a given page
-python app.py --enable-automation    register the background tasks
-python app.py --disable-automation   remove them
+python engine.py --check                sync and notify
+python engine.py --check -q             sync without notifications
+python engine.py --remind               hourly same-day reminder
+python engine.py --status               print saved assignments
+python engine.py --test-alert           test notification and voice
+python engine.py --enable-automation    register the background tasks
+python engine.py --disable-automation   remove them
 ```
 
 When running from source, data lives in the project folder (`.env`, `data/`, `chrome_profile/`), all git-ignored.
@@ -124,7 +121,7 @@ When running from source, data lives in the project folder (`.env`, `data/`, `ch
 pip install -r requirements-dev.txt
 ruff check .          # lint
 pytest                # unit tests: deadline parsing, change tracking, settings encryption, portal parsing, timetable rendering, calendar, channels
-python build.py       # dist/AssignmentMonitor-portable.zip and, with Inno Setup 6, dist/AssignmentMonitor-Setup.exe
+python build_desktop.py   # dist/AssignmentMonitor-portable.zip and, with Inno Setup 6, dist/AssignmentMonitor-Setup.exe
 ```
 
 GitHub Actions runs lint, tests and a dependency audit on every push. Every commit on `main` also builds the installer and zip and refreshes the rolling **Latest build** pre-release; pushing a tag like `v1.0.0` publishes a numbered release. The app checks numbered releases when it starts (switchable in Settings) and can download and install the update itself.
@@ -139,7 +136,11 @@ GitHub Actions runs lint, tests and a dependency audit on every push. Every comm
 ## Project layout
 
 ```
-app.py               GUI, tray and command-line entry point
+engine.py            the local service the interface talks to, and the command-line jobs
+health.py            the Setup check
+reminders.py         snooze, done, do not disturb, the daily digest queue
+ui/                  the interface (React, shadcn/ui)
+desktop/             the Electron shell (window, tray, background jobs)
 jobs.py              background jobs (--check, --remind, ...) and the shared sync processing
 lms_scraper.py       portal sign-in, the readers for every page, lecture and file downloads
 campus.py            parsers for attendance, exam seating, announcements, lecture notes, Miscellaneous files, timetable
@@ -153,10 +154,9 @@ updater.py           in-app updates from GitHub releases
 automation.py        scheduled tasks, shortcuts, start with Windows
 cloud.py             cloud checks: GitHub device sign-in, private repo, sealed secrets, workflow
 cloud_check.py       entry point the cloud workflow runs
-tray.py              system tray icon
 secure_store.py      DPAPI encryption for the password and channel secrets
 config.py            paths, settings, logging
-build.py             PyInstaller + Inno Setup build
+build_desktop.py     PyInstaller (engine) + Electron + Inno Setup build
 installer.iss        installer definition
 tests/               pytest suite
 website/             the site (React + Vite; three.js planet, GSAP, Lenis, Framer Motion), the /phone pairing page and its service worker, deployed to Vercel from this folder

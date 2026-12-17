@@ -36,8 +36,6 @@ def main():
         "--hidden-import", "http_ece",
         "--collect-submodules", "qrcode",
         "--collect-all", "nacl",
-        "--hidden-import", "pystray._win32",
-        "--exclude-module", "customtkinter",
         "--exclude-module", "tkinter.test",
         str(ROOT / "engine.py"),
     ])

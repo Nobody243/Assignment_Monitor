@@ -1,5 +1,5 @@
 ; Inno Setup script for Assignment Monitor.
-; Built by build.py:  ISCC installer.iss /DAppVersion=1.1.0 /DSourceDir=dist\AssignmentMonitor
+; Built by build_desktop.py:  ISCC installer.iss /DAppVersion=1.1.0 /DSourceDir=dist\AssignmentMonitor
 ; Installs per user (no administrator rights needed) into %LOCALAPPDATA%\Programs.
 
 #define MyAppName "Assignment Monitor"

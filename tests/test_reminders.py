@@ -232,3 +232,42 @@ def test_the_hourly_job_does_nothing_in_do_not_disturb_and_can_be_spaced_out(sto
     monkeypatch.setattr(jobs, "datetime", type("D", (), {"now": staticmethod(lambda: datetime(2026, 12, 18, 13, 5))}))
     jobs.run_reminder()
     assert "toast" not in calls and "voice" not in calls                     # 13:00 is not a multiple of 12
+
+
+def test_a_cloud_check_honours_what_the_pc_pushed(store):
+    import json
+    now = datetime.now()
+    item = _item(now, 6, "c")
+    reminders.snooze_minutes(item["id"], 120, now)
+    reminders.set_dnd(60, now)
+    sent = reminders.mute_keys()
+    assert any(k.startswith("snooze:") for k in sent) and "dnd" in sent
+    # a cloud run has no snoozes of its own, only the file the PC pushed
+    (store / "rem.json").write_text("{}", encoding="utf-8")
+    assert not reminders.is_muted(item, now) and reminders.dnd_until(now) is None
+    (store / reminders.MUTES_NAME).write_text(json.dumps(sent), encoding="utf-8")
+    assert reminders.is_muted(item, now) and reminders.dnd_until(now) and reminders.snoozed_until(item["id"], now)
+    assert reminders.due_snoozes(now + timedelta(hours=3)) == []                 # the pushed copy never wakes anything by itself
+    (store / reminders.MUTES_NAME).write_text("not json", encoding="utf-8")
+    assert not reminders.is_muted(item, now)                                      # a broken file means no mutes, not a crash
+    expired = _item(now, 6, "e")
+    reminders.snooze_minutes(expired["id"], 5, now - timedelta(hours=1))
+    assert not any("snooze:e" in k for k in reminders.mute_keys())
+
+
+def test_the_pc_sends_mutes_only_when_they_changed(store, monkeypatch):
+    import cloud
+    calls = []
+    monkeypatch.setattr(cloud, "put_file", lambda token, repo, path, content, msg: calls.append((repo, path)))
+    monkeypatch.setattr(cloud, "DATA_DIR", store)
+    env = {"CLOUD_ENABLED": True, "CLOUD_REPO": "me/checks", "GITHUB_TOKEN": "t"}
+    assert cloud.push_mutes({}) is False                                             # cloud off: nothing sent
+    assert cloud.push_mutes(env) is True and calls == [("me/checks", "state/data/mutes.json")]
+    assert cloud.push_mutes(env) is False                                            # unchanged
+    reminders.set_dnd(30)
+    assert cloud.push_mutes(env) is True and len(calls) == 2
+
+
+def test_the_cloud_workflow_rebases_before_it_pushes():
+    import cloud
+    assert "git pull --rebase -q && git push -q" in cloud.workflow_yaml("1.5.0")
