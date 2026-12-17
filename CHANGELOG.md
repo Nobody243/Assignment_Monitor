@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.9.13 - 2026-12-17
 
 - Paste to upload: with an assignment open, Ctrl+V adds a copied file or a screenshot (turned into a PDF). You still press Upload yourself.
 - Snooze reminders for one assignment while you work on it: 1, 3 or 6 hours, until 8 AM, or your own number of hours. Resume any time.
