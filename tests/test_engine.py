@@ -53,6 +53,7 @@ def api(monkeypatch, tmp_path):
 
     yield call, wait_job, base
     srv.shutdown()
+    srv.server_close()
 
 
 def test_every_route_needs_the_token(api):
