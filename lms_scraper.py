@@ -601,13 +601,15 @@ def download_assignment_files(selection: List[tuple], dest_dir, progress: Option
 
 
 # ---------------------------------------------------------------------------- submitting work
-SUBMIT_EXTENSIONS = (".pdf", ".doc", ".docx", ".xls", ".xlsx", ".zip")
+SUBMIT_EXTENSIONS = (".pdf", ".doc", ".docx", ".xls", ".xlsx", ".ppt", ".pptx", ".zip")
 SUBMIT_MAX_BYTES = 15 * 1024 * 1024  # the portal's own limit
 _SUBMIT_NAME_BAD = re.compile(r"[^A-Za-z0-9 ._()\-]")
 _SUBMIT_MIME = {".pdf": "application/pdf", ".zip": "application/zip", ".doc": "application/msword",
                 ".docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
                 ".xls": "application/vnd.ms-excel",
-                ".xlsx": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}
+                ".xlsx": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                ".ppt": "application/vnd.ms-powerpoint",
+                ".pptx": "application/vnd.openxmlformats-officedocument.presentationml.presentation"}
 
 
 def submission_upload_name(path) -> str:

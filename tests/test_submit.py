@@ -11,6 +11,10 @@ def test_file_checks(tmp_path):
     ok.write_bytes(b"x" * 10)
     assert L.check_submission_file(ok) == ""
     assert "does not exist" in L.check_submission_file(tmp_path / "none.pdf")
+    for name in ("slides.pptx", "OLD.PPT"):
+        deck = tmp_path / name
+        deck.write_bytes(b"x" * 10)
+        assert L.check_submission_file(deck) == ""
     exe = tmp_path / "a.exe"
     exe.write_bytes(b"x")
     assert "accepts only" in L.check_submission_file(exe)

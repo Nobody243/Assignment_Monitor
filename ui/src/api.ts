@@ -89,7 +89,7 @@ export const uploadFile = (id: string, file: File, replace: boolean) =>
   })
 
 export const MAX_BYTES = 15 * 1024 * 1024
-export const ALLOWED = ['.pdf', '.doc', '.docx', '.xls', '.xlsx', '.zip']
+export const ALLOWED = ['.pdf', '.doc', '.docx', '.xls', '.xlsx', '.ppt', '.pptx', '.zip']
 /** The same rules the engine applies, so a wrong file is turned away before anything is sent. */
 export function checkFile(f: File): string {
   const ext = f.name.slice(f.name.lastIndexOf('.')).toLowerCase()
