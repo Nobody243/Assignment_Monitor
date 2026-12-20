@@ -71,8 +71,8 @@ this document uses.
 - Downloads are fetched only from GitHub's release hosts (allow-listed) over HTTPS. The website sends a strict
   Content-Security-Policy, HSTS, nosniff, frame denial and a referrer policy, serves its own fonts, and makes no
   third-party request on a normal visit.
-- Security reporting policy: SECURITY.md. Known limit: the installer is not yet code-signed (application with
-  SignPath pending), so Windows SmartScreen warns on first run.
+- Security reporting policy: SECURITY.md. Known limit: the installer is not code-signed (the free SignPath
+  Foundation application was declined for now), so Windows SmartScreen warns on first run.
 
 ### Compatibility
 - Windows 10 and 11, with or without Google Chrome (a browser engine is fetched when Chrome is absent;
@@ -117,6 +117,6 @@ Run on 25 October 2026 against 1.6.0 and 1.6.1 (the first three run in GitHub Ac
 - No independent audit or certification of any kind.
 - One maintainer; reviews are self-reviews plus the automated checks.
 - The portal has no API; the app depends on its HTML, which can change without notice.
-- The installer is unsigned until SignPath approves the application.
+- The installer is unsigned: SignPath Foundation declined the free certificate for now (the project is too new).
 
 Last reviewed with release 1.6.1, 25 October 2026.

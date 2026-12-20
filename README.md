@@ -87,7 +87,7 @@ They run even when the app is closed, on battery as well as mains. Turn them off
 
 Details: [PRIVACY.md](PRIVACY.md) · [SECURITY.md](SECURITY.md) · [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md)
 
-**Code signing policy:** free code signing for releases is provided by [SignPath.io](https://signpath.io), certificate by [SignPath Foundation](https://signpath.org). Numbered releases are signed automatically by the CI pipeline once the project is approved; see [CODE_SIGNING_POLICY.md](CODE_SIGNING_POLICY.md).
+**Code signing policy:** releases are not code-signed yet (the free SignPath Foundation certificate was declined for now), so Windows SmartScreen warns the first time. How to check a download: [CODE_SIGNING_POLICY.md](CODE_SIGNING_POLICY.md).
 
 Assignment Monitor is an independent student project and is not affiliated with, endorsed by, or supported by Bahria University.
 

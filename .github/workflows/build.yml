@@ -134,7 +134,7 @@ jobs:
             **Download:** `AssignmentMonitor-Setup.exe` (installer, recommended) or `AssignmentMonitor-portable.zip`.
             ${{ env.SIGNED_NOTE }}
 
-            Code signing policy: free code signing provided by [SignPath.io](https://signpath.io), certificate by [SignPath Foundation](https://signpath.org). See [CODE_SIGNING_POLICY.md](https://github.com/${{ github.repository }}/blob/main/CODE_SIGNING_POLICY.md).
+            Windows may warn the first time (the installer is not code-signed). See [CODE_SIGNING_POLICY.md](https://github.com/${{ github.repository }}/blob/main/CODE_SIGNING_POLICY.md) for how to check the file.
 
       - name: Tell the website about the release (version tags)
         # website/public/latest.json is what the site shows (version, date, sizes, links) without asking GitHub's
